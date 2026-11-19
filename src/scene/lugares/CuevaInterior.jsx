@@ -126,7 +126,7 @@ export default function CuevaInterior() {
         {/* Roca normal, no oscura: la penumbra la da la falta de luz y las antorchas iluminan la pared */}
         <meshStandardMaterial {...roca} color={PALETA.roca} flatShading roughness={1} side={THREE.BackSide} />
       </mesh>
-      {/* Suelo de roca llano (para caminar en el sprint 4): la galería y la antesala */}
+      {/* Suelo de roca llano (el explorador camina por él: enLaCueva en personaje/movimiento.js) */}
       <mesh position={[cx, 0.02, cz]} rotation-x={-Math.PI / 2} scale={[GALERIA.radios[0], GALERIA.radios[2], 1]} receiveShadow name="cueva-suelo">
         <circleGeometry args={[1, 32]} />
         <meshStandardMaterial color={PALETA.piedra} roughness={1} />

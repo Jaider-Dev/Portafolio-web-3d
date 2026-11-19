@@ -92,6 +92,18 @@ html:has(.experiencia), body:has(.experiencia) {
   pointer-events: auto;
   touch-action: none;
 }
+/* Botón de salto: a la derecha, al alcance del pulgar (solo táctil) */
+.boton-salto {
+  position: absolute;
+  right: 1rem;
+  bottom: 5rem;
+  display: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
 .joystick-palanca {
   width: 48px;
   height: 48px;
@@ -101,9 +113,10 @@ html:has(.experiencia), body:has(.experiencia) {
 }
 @media (pointer: coarse) {
   .joystick { display: grid; }
+  .boton-salto { display: inline-flex; }
   .solo-teclado { display: none; }
   .solo-tactil { display: inline; }
-  .hud-usar { left: auto; right: 1rem; transform: none; }
+  .hud-usar { left: auto; right: 1rem; bottom: calc(5rem + 84px); transform: none; }
 }
 .solo-estrecho { display: none; }
 

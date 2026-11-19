@@ -9,6 +9,7 @@ import { transicionHora } from './transicion'
 import { cuantos } from '../../utils/calidad.js'
 import { useCalidad } from '../useCalidad'
 import { GALERIA } from '../lugares/galeria'
+import { EXPLORADOR, enLaCueva } from '../personaje/movimiento'
 
 const RADIO_CIELO = 450 // la bóveda sigue a la cámara: siempre dentro de su far (600)
 const { manana: M, noche: N } = AMBIENTES
@@ -141,7 +142,14 @@ export function Ambiente() {
     sol.current.color.lerpColors(...datos.luz, t)
     // Dentro de la cueva (06 §11.1) el cielo y el sol apenas llegan: así mandan las antorchas. 0 fuera,
     // 1 en la galería; se mide por la distancia de la cámara al centro de la galería
-    const dentro = THREE.MathUtils.smoothstep(9 - camera.position.distanceTo(CENTRO_CUEVA), 0, 4)
+    const dentroCamara = THREE.MathUtils.smoothstep(9 - camera.position.distanceTo(CENTRO_CUEVA), 0, 4)
+    // En el modo explorador la cámara va detrás del personaje, más cerca de la boca: cuenta también
+    // dónde están sus pies, si pisa el suelo de la cueva
+    const e = EXPLORADOR
+    const dentroPersonaje = useExperiencia.getState().modo === 'explorador' && enLaCueva(e.x, e.z, e.y)
+      ? THREE.MathUtils.smoothstep(9 - Math.hypot(e.x - CENTRO_CUEVA.x, e.z - CENTRO_CUEVA.z), 0, 4)
+      : 0
+    const dentro = Math.max(dentroCamara, dentroPersonaje)
     sol.current.intensity = mezcla(M.luz.intensidad, N.luz.intensidad, t) * (1 - 0.7 * dentro)
     sol.current.position.lerpVectors(...datos.posicion, t)
     relleno.current.color.lerpColors(...datos.relleno, t)

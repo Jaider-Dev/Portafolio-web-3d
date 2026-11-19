@@ -5,11 +5,12 @@ import { useExperiencia } from '../../store/useExperiencia'
 import { activarInteractivo, masCercano } from '../interaccion/registro'
 import { Explorador } from './Explorador'
 import { CANDIDATO_ACTIVO, CANDIDATOS } from './candidatos'
-import { ENTRADA, EXPLORADOR, FRENTE_DE_LA_CUEVA, VELOCIDAD, alturaAlCaminar, enLaBocaDeLaCueva, llegadaDe, lugarCercano, siguientePaso } from './movimiento'
+import { ENTRADA, EXPLORADOR, VELOCIDAD, enLaCueva, llegadaDe, lugarCercano, pasoVertical, siguientePaso, sueloEn } from './movimiento'
 
 // Modo explorador básico (19-nov, adelanto de HU-27 y HU-28): WASD o flechas para caminar en la
-// dirección en la que mira la cámara, Shift para correr y E para usar lo que está al alcance. En
-// pantallas táctiles, el joystick de ui/Joystick.jsx escribe en ENTRADA. Sin física (ver movimiento.js)
+// dirección en la que mira la cámara, Shift para correr, Espacio para saltar y E para usar lo que está
+// al alcance. En pantallas táctiles, el joystick y el botón de salto (ui/Joystick.jsx) escriben en
+// ENTRADA. Sin motor de física (ver movimiento.js). Se entra a la cueva caminando por su boca
 const TECLAS = {
   adelante: ['KeyW', 'ArrowUp'],
   atras: ['KeyS', 'ArrowDown'],
@@ -30,8 +31,8 @@ export function Caminante() {
 function CaminanteActivo() {
   const grupo = useRef()
   const pulsadas = useRef(new Set())
+  const saltar = useRef(false) // salto pedido con Espacio, se atiende en el siguiente fotograma
   const espera = useRef(0)
-  const alejado = useRef(true) // lejos de la boca de la cueva desde la última salida
   const [paso, setPaso] = useState('reposo') // 'reposo' | 'caminar' | 'correr'
   const camara = useThree((s) => s.camera)
   const adelante = useRef(new THREE.Vector3())
@@ -44,6 +45,10 @@ function CaminanteActivo() {
       const { fase, cercano } = useExperiencia.getState()
       if (fase !== 'explorando') return
       if (e.code === 'KeyE' && !e.repeat && cercano) activarInteractivo(cercano)
+      if (e.code === 'Space') {
+        e.preventDefault() // ni desplaza la página ni pulsa el botón que tenga el foco
+        if (!e.repeat) saltar.current = true
+      }
       // Las flechas no desplazan la página ni mueven el foco mientras se camina
       if (e.code.startsWith('Arrow') && e.target === document.body) e.preventDefault()
     }
@@ -66,8 +71,8 @@ function CaminanteActivo() {
     const llegada = llegadaDe(s.destino)
     if (!llegada) return
     Object.assign(EXPLORADOR, llegada)
-    // De espaldas a la cámara del lugar, mirando hacia donde mira ella
-    EXPLORADOR.giro = s.destino === 'cueva' ? Math.PI : EXPLORADOR.giro
+    // En la cueva, mirando al fondo de la galería (los murales)
+    if (s.destino === 'cueva') EXPLORADOR.giro = Math.PI
   }), [])
 
   useFrame((_, delta) => {
@@ -87,13 +92,7 @@ function CaminanteActivo() {
     const fuerza = Math.min(1, Math.hypot(haciaAdelante, haciaElLado))
     const moviendose = fuerza > 0.05
 
-    if (moviendose && estado.zona === 'cueva') {
-      // Dentro de la galería: al pedir moverse, el explorador sale por la boca y la cámara lo sigue
-      const [x, z] = FRENTE_DE_LA_CUEVA
-      Object.assign(EXPLORADOR, { x, z, y: alturaAlCaminar(x, z), giro: 0 })
-      alejado.current = false
-      estado.entrarZona(lugarCercano(x, z, Infinity))
-    } else if (moviendose) {
+    if (moviendose) {
       // Dirección según la cámara, en el plano: "adelante" es hacia donde mira
       camara.getWorldDirection(adelante.current)
       const ax = adelante.current.x
@@ -106,19 +105,31 @@ function CaminanteActivo() {
       // Con el joystick se corre al llevarlo hasta el borde
       const corre = tiene('correr') || Math.hypot(ENTRADA.adelante, ENTRADA.lado) > 0.95
       const distancia = (corre ? VELOCIDAD.correr : VELOCIDAD.caminar) * dt
-      const [x, z] = siguientePaso(EXPLORADOR.x, EXPLORADOR.z, dx * distancia, dz * distancia)
+      const [x, z] = siguientePaso(EXPLORADOR.x, EXPLORADOR.z, dx * distancia, dz * distancia, EXPLORADOR.y)
       EXPLORADOR.giro = Math.atan2(dx, dz)
       EXPLORADOR.x = x
       EXPLORADOR.z = z
-      EXPLORADOR.y = THREE.MathUtils.damp(EXPLORADOR.y, alturaAlCaminar(x, z), 20, dt)
-      // Se entra a la cueva caminando hacia su boca; tras salir hay que alejarse un poco antes de
-      // volver a entrar (si no, seguir pulsando "adelante" la haría entrar otra vez)
-      if (z > FRENTE_DE_LA_CUEVA[1] + 0.5) alejado.current = true
-      if (alejado.current && enLaBocaDeLaCueva(x, z) && dz < 0) estado.viajar('cueva')
       const siguiente = corre ? 'correr' : 'caminar'
       if (paso !== siguiente) setPaso(siguiente)
     } else if (paso !== 'reposo') {
       setPaso('reposo')
+    }
+
+    // Salto y gravedad (también parado): el suelo depende de la altura de los pies (cima sobre la cueva)
+    const pideSalto = (saltar.current || ENTRADA.saltar) && estado.fase === 'explorando' && !estado.menuViaje
+    saltar.current = false
+    ENTRADA.saltar = false
+    pasoVertical(EXPLORADOR, sueloEn(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y), dt, pideSalto)
+
+    // Dentro o fuera de la cueva según el suelo que pisa: la cámara cambia a la de la galería
+    if (estado.fase === 'explorando') {
+      const dentro = enLaCueva(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y)
+      if (dentro && estado.zona !== 'cueva') {
+        estado.entrarZona('cueva')
+        estado.descubrir('cueva')
+      } else if (!dentro && estado.zona === 'cueva') {
+        estado.entrarZona(lugarCercano(EXPLORADOR.x, EXPLORADOR.z, Infinity, EXPLORADOR.y))
+      }
     }
 
     // El modelo mira hacia +Z: el giro es el ángulo de la dirección de avance
@@ -128,10 +139,11 @@ function CaminanteActivo() {
 
     // Cada poco: qué interactivo está al alcance y en qué lugar se está (el que se descubre al llegar a pie)
     espera.current -= dt
-    if (espera.current > 0 || estado.zona === 'cueva') return
+    if (espera.current > 0) return
     espera.current = CADA
     estado.setCercano(estado.fase === 'explorando' ? masCercano(EXPLORADOR.x, EXPLORADOR.y + 0.5, EXPLORADOR.z, ALCANCE) : null)
-    const lugar = lugarCercano(EXPLORADOR.x, EXPLORADOR.z)
+    if (estado.zona === 'cueva') return
+    const lugar = lugarCercano(EXPLORADOR.x, EXPLORADOR.z, 9, EXPLORADOR.y)
     if (lugar && estado.fase === 'explorando' && lugar !== estado.zona) {
       estado.entrarZona(lugar)
       estado.descubrir(lugar)

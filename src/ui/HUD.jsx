@@ -6,7 +6,7 @@ import { useExperiencia } from '../store/useExperiencia'
 import { rutaClasicaDe } from '../utils/rutas'
 import { BotonHora } from './BotonHora'
 import { BotonSonido } from './BotonSonido'
-import { Joystick } from './Joystick'
+import { BotonSalto, Joystick } from './Joystick'
 import { activarInteractivo, etiquetaDe } from '../scene/interaccion/registro'
 
 const FASES_CON_HUD = ['vuelo', 'explorando', 'panel', 'viajando']
@@ -66,7 +66,7 @@ export function HUD() {
           </Link>
         </div>
       </div>
-      {modo === 'explorador' && fase === 'explorando' && <Joystick />}
+      {modo === 'explorador' && fase === 'explorando' && <><Joystick /><BotonSalto /></>}
       {cercano && fase === 'explorando' && (
         // Lo que se puede usar con E; en pantallas táctiles, el mismo botón lo activa
         <button type="button" className="boton hud-usar" onClick={() => activarInteractivo(cercano)}>

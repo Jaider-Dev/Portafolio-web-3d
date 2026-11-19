@@ -12,7 +12,7 @@ import { useMaterialPBR, uvPorCaja } from '../materiales'
 
 // Cueva de los murales (02 Z5, 06 §11): fachada de roca con una puerta en arco detrás de la cascada,
 // una antesala corta y una galería en cúpula con antorchas, cristales y estalactitas. Preparada para
-// entrar caminando (sprint 4): el suelo es llano y la única abertura es la puerta tras la cortina.
+// entrar caminando (modo explorador, personaje/movimiento.js): el suelo es llano y la única abertura es la puerta tras la cortina.
 // Desde dentro, por la puerta, se ve caer la cascada (su malla es de doble cara)
 
 const FACHADA = { x: [0.8, 7.2], z: -17.85 }

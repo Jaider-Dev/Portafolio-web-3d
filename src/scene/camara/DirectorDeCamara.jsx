@@ -6,7 +6,7 @@ import { LUGARES_POR_ID } from '../../data/lugares.js'
 import { PROYECTOS } from '../../data/proyectos'
 import { useExperiencia } from '../../store/useExperiencia'
 import { centroDelMural, puntoEnLaPared } from '../lugares/galeria'
-import { ALTURA_DE_LOS_OJOS, EXPLORADOR, FRENTE_DE_LA_CUEVA, llegadaDe } from '../personaje/movimiento'
+import { ALTURA_DE_LOS_OJOS, EXPLORADOR, llegadaDe } from '../personaje/movimiento'
 
 // Límites del modo panorámico (06 §12)
 const MIN_DISTANCIA = 3
@@ -30,6 +30,10 @@ const ORBITA = { radio: 118, altura: 52, velocidad: 0.07, mirandoA: [0, -16, -5.
 const MEDIO_ANCHO_ISLA = 32
 // Modo explorador: cámara en tercera persona que sigue al personaje (se puede girar y acercar)
 const SEGUIR = { minDistancia: 2.5, maxDistancia: 16, distancia: 7.5, altura: 3.2 }
+// Dentro de la cueva, más cerca y más baja: la galería mide 4,6 m de alto y la antesala 3 m. Las paredes
+// frenan la cámara (colliderMeshes de CameraControls): al acercarse a ellas, se acerca al personaje
+const SEGUIR_CUEVA = { minDistancia: 1, maxDistancia: 3.2, distancia: 2.6, altura: 0.9 }
+const PAREDES_CUEVA = ['cueva-galeria', 'cueva-antesala', 'cueva-fachada']
 
 const suave = (t) => t * t * (3 - 2 * t)
 
@@ -56,12 +60,12 @@ const encuadreDe = (lugar, aspecto) => {
 }
 
 // Detrás del explorador, en la dirección desde la que mira la cámara del lugar (o la actual)
-const detrasDelExplorador = (desdeX, desdeZ, pies = EXPLORADOR) => {
+const detrasDelExplorador = (desdeX, desdeZ, pies = EXPLORADOR, medidas = SEGUIR) => {
   const largo = Math.hypot(desdeX, desdeZ) || 1
   const objetivo = [pies.x, pies.y + ALTURA_DE_LOS_OJOS, pies.z]
   return {
     objetivo,
-    posicion: [objetivo[0] + (desdeX / largo) * SEGUIR.distancia, objetivo[1] + SEGUIR.altura, objetivo[2] + (desdeZ / largo) * SEGUIR.distancia],
+    posicion: [objetivo[0] + (desdeX / largo) * medidas.distancia, objetivo[1] + medidas.altura, objetivo[2] + (desdeZ / largo) * medidas.distancia],
   }
 }
 
@@ -90,7 +94,8 @@ export function DirectorDeCamara() {
   const panel = useExperiencia((s) => s.panel)
   const vistaMirador = useExperiencia((s) => s.vistaMirador)
   const modo = useExperiencia((s) => s.modo)
-  const seguia = useRef(false) // la cámara ya seguía al explorador (para encuadrarlo solo al empezar)
+  const escena = useThree((s) => s.scene)
+  const seguia = useRef(null) // cómo seguía la cámara al explorador: null, 'fuera' o 'cueva' (para encuadrar al cambiar)
   const enMural = useRef(false) // la cámara se acercó a un mural: al cerrar la ficha vuelve al encuadre de la cueva
 
   // Límites y bloqueo según la fase: en cinemática no hay límites, explorando sí
@@ -101,36 +106,46 @@ export function DirectorDeCamara() {
     // Dentro de la cueva se orbita alrededor del centro de la galería sin salir de ella: girando
     // se ven los murales del fondo y, hacia la entrada, la cascada cayendo tras la puerta
     const enCueva = explorando && zona === 'cueva'
+    // Modo explorador: el objetivo es el personaje y lo mueve useFrame (sin límites de caja), dentro y
+    // fuera de la cueva
+    const seguir = explorando && modo === 'explorador' ? (enCueva ? 'cueva' : 'fuera') : null
+    const suave = !useExperiencia.getState().ajustes.reducirMovimiento
     if (enCueva && enMural.current) {
-      // Antes de poner los límites de la galería: el objetivo vuelve a su centro y no se recorta de golpe
       enMural.current = false
-      const { posicion, objetivo } = LUGARES_POR_ID.cueva.camara
-      const suave = !useExperiencia.getState().ajustes.reducirMovimiento
-      c.setLookAt(...posicion, ...objetivo, suave)
       c.setFocalOffset(0, 0, 0, suave)
+      if (seguir) seguia.current = null // al cerrar la ficha, la cámara vuelve detrás del personaje
+      else {
+        // Antes de poner los límites de la galería: el objetivo vuelve a su centro y no se recorta de golpe
+        const { posicion, objetivo } = LUGARES_POR_ID.cueva.camara
+        c.setLookAt(...posicion, ...objetivo, suave)
+      }
     }
-    // Modo explorador fuera de la cueva: el objetivo es el personaje y lo mueve useFrame (sin límites de caja)
-    const siguiendo = explorando && modo === 'explorador' && zona !== 'cueva'
+    const medidas = seguir === 'cueva' ? SEGUIR_CUEVA : SEGUIR
     c.enabled = explorando && !menuViaje
-    c.minDistance = enCueva ? 1 : siguiendo ? SEGUIR.minDistancia : explorando ? MIN_DISTANCIA : 0
-    c.maxDistance = enCueva ? DISTANCIA_CUEVA : siguiendo ? SEGUIR.maxDistancia : explorando ? distanciaMaxima(aspecto) : Infinity
+    c.minDistance = seguir ? medidas.minDistancia : enCueva ? 1 : explorando ? MIN_DISTANCIA : 0
+    c.maxDistance = seguir ? medidas.maxDistancia : enCueva ? DISTANCIA_CUEVA : explorando ? distanciaMaxima(aspecto) : Infinity
     c.maxPolarAngle = explorando ? MAX_POLAR : Math.PI
     c.minPolarAngle = enCueva ? MIN_POLAR_CUEVA : 0
-    c.setBoundary(enCueva ? LIMITES_CUEVA : explorando && !siguiendo ? LIMITES : null)
-    if (siguiendo && !seguia.current) {
-      // Al empezar a caminar (o al salir de la cueva) la cámara se pone detrás del personaje
+    c.setBoundary(seguir ? null : enCueva ? LIMITES_CUEVA : explorando ? LIMITES : null)
+    c.colliderMeshes = seguir === 'cueva' ? PAREDES_CUEVA.map((nombre) => escena.getObjectByName(nombre)).filter(Boolean) : []
+    if (seguir && seguia.current && seguia.current !== seguir) {
+      // Entra o sale de la cueva caminando: la cámara conserva su lado (si girara, "atrás" pasaría a
+      // ser "adelante" y el personaje volvería a cruzar la boca) y solo ajusta la distancia
+      c.dollyTo(medidas.distancia, suave)
+    } else if (seguir && seguia.current !== seguir) {
+      // Al empezar a caminar y al cerrar una ficha, la cámara se pone detrás del personaje. Si ya
+      // estaba cerca y fuera, conserva el lado desde el que miraba
       const desde = c.getPosition(new THREE.Vector3())
       const lejos = desde.distanceTo(new THREE.Vector3(EXPLORADOR.x, EXPLORADOR.y, EXPLORADOR.z)) > SEGUIR.maxDistancia
-      // Al salir de la cueva, detrás del personaje está la roca: la cámara mira la boca desde fuera
-      const saliendo = Math.hypot(EXPLORADOR.x - FRENTE_DE_LA_CUEVA[0], EXPLORADOR.z - FRENTE_DE_LA_CUEVA[1]) < 1
-      const atras = saliendo ? [0.35, 1] : lejos ? [-Math.sin(EXPLORADOR.giro), -Math.cos(EXPLORADOR.giro)] : [desde.x - EXPLORADOR.x, desde.z - EXPLORADOR.z]
-      const { posicion, objetivo } = detrasDelExplorador(...atras)
+      const detras = lejos || seguir === 'cueva'
+      const atras = detras ? [-Math.sin(EXPLORADOR.giro), -Math.cos(EXPLORADOR.giro)] : [desde.x - EXPLORADOR.x, desde.z - EXPLORADOR.z]
+      const { posicion, objetivo } = detrasDelExplorador(...atras, EXPLORADOR, medidas)
       c.setFocalOffset(0, 0, 0, false)
-      c.setLookAt(...posicion, ...objetivo, !useExperiencia.getState().ajustes.reducirMovimiento)
+      c.setLookAt(...posicion, ...objetivo, suave)
     }
     // Mientras hay un panel abierto se sigue "siguiendo": al cerrarlo no se vuelve a encuadrar
-    if (fase !== 'panel') seguia.current = siguiendo
-  }, [fase, menuViaje, aspecto, zona, modo])
+    if (fase !== 'panel') seguia.current = seguir
+  }, [fase, menuViaje, aspecto, zona, modo, escena])
 
   // Ficha de un proyecto abierta en la cueva (HU-22): la cámara se coloca de frente a su mural, desde
   // el centro de la galería. Con "Anterior" o "Siguiente" se desplaza al mural del otro proyecto
@@ -175,12 +190,13 @@ export function DirectorDeCamara() {
     const { llegar, ajustes, modo: modoActual } = useExperiencia.getState()
     const lugar = LUGARES_POR_ID[destino]
     // En el modo explorador el vuelo termina detrás del personaje, que aparece en la llegada del lugar
-    // (menos en la cueva: la cámara entra a la galería como siempre)
-    const conPersonaje = modoActual === 'explorador' && destino !== 'cueva'
-    const { posicion, objetivo } = conPersonaje
-      ? detrasDelExplorador(lugar.camara.posicion[0] - lugar.camara.objetivo[0], lugar.camara.posicion[2] - lugar.camara.objetivo[2], llegadaDe(destino))
+    // (en la cueva, dentro de la galería y con la cámara cerca)
+    const seguir = modoActual === 'explorador' ? (destino === 'cueva' ? 'cueva' : 'fuera') : null
+    const medidas = seguir === 'cueva' ? SEGUIR_CUEVA : SEGUIR
+    const { posicion, objetivo } = seguir
+      ? detrasDelExplorador(lugar.camara.posicion[0] - lugar.camara.objetivo[0], lugar.camara.posicion[2] - lugar.camara.objetivo[2], llegadaDe(destino), medidas)
       : encuadreDe(lugar, camara.aspect)
-    seguia.current = conPersonaje
+    seguia.current = seguir
     c.setFocalOffset(0, 0, 0, false) // por si venía de un mural
     enMural.current = false
     if (ajustes.reducirMovimiento) {
@@ -252,8 +268,8 @@ export function DirectorDeCamara() {
     }
 
     // Modo explorador: el centro de giro va con el personaje (la cámara conserva su ángulo y distancia)
-    const { modo: modoActual, zona: zonaActual } = useExperiencia.getState()
-    if (modoActual === 'explorador' && zonaActual !== 'cueva') {
+    const { modo: modoActual } = useExperiencia.getState()
+    if (modoActual === 'explorador') {
       if (faseActual === 'explorando') c.moveTo(EXPLORADOR.x, EXPLORADOR.y + ALTURA_DE_LOS_OJOS, EXPLORADOR.z, !ajustes.reducirMovimiento)
       return
     }

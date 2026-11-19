@@ -41,6 +41,7 @@ export const TEXTOS = {
     usar: (etiqueta) => `E · ${etiqueta}`,
     usarTactil: (etiqueta) => `Usar: ${etiqueta}`,
     joystick: 'Joystick para caminar',
+    saltar: 'Saltar',
   },
   murales: {
     destacado: 'Proyecto destacado',
@@ -178,8 +179,8 @@ export const TEXTOS = {
     habilidades: 'Habilidades completas: activaste las cinco runas',
     mirarAtras: 'Mira atrás: el humo del campamento sigue ahí.',
     mirador: 'Toda la isla desde el mirador. Arrastra para volver a mover la cámara.',
-    explorador: 'Camina con WASD o las flechas, corre con Shift y usa lo cercano con E. Arrastra para girar la cámara.',
-    exploradorTactil: 'Camina con el joystick (hasta el borde para correr). Arrastra para girar la cámara.',
+    explorador: 'Camina con WASD o las flechas, corre con Shift, salta con Espacio y usa lo cercano con E. Arrastra para girar la cámara.',
+    exploradorTactil: 'Camina con el joystick (hasta el borde para correr) y salta con el botón. Arrastra para girar la cámara.',
   },
   canvas: (nombre) => `Isla 3D interactiva del portafolio de ${nombre}. Usa el menú de viaje para acceder a cada sección.`,
   clasico: {

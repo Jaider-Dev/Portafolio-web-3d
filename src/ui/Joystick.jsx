@@ -5,7 +5,8 @@ import { ENTRADA } from '../scene/personaje/movimiento'
 const RADIO = 48 // px que recorre la palanca desde el centro
 
 // Joystick táctil del modo explorador (19-nov): solo se ve con puntero grueso (ui.css). Escribe la
-// dirección en ENTRADA, que lee Caminante.jsx cada fotograma; arriba es "adelante" según la cámara
+// dirección en ENTRADA, que lee Caminante.jsx cada fotograma; arriba es "adelante" según la cámara.
+// BotonSalto pide un salto (como Espacio en el teclado)
 export function Joystick() {
   const palanca = useRef(null)
   const centro = useRef(null)
@@ -50,5 +51,20 @@ export function Joystick() {
     >
       <div ref={palanca} className="joystick-palanca" />
     </div>
+  )
+}
+
+export function BotonSalto() {
+  return (
+    <button
+      type="button"
+      className="boton boton-salto"
+      onPointerDown={(e) => {
+        e.stopPropagation()
+        ENTRADA.saltar = true
+      }}
+    >
+      {TEXTOS.explorador.saltar}
+    </button>
   )
 }

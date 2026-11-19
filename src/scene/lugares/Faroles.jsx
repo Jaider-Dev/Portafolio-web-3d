@@ -79,10 +79,14 @@ function Cuerpos({ bases }) {
 // Resplandor tras la cortina de la cascada: late despacio, de día apenas, de noche llama la atención
 function ResplandorDeLaCueva() {
   const halo = useRef()
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     const t = transicionHora.t
     const pulso = 0.75 + 0.25 * Math.sin(clock.elapsedTime * 1.4)
-    halo.current.material.opacity = THREE.MathUtils.lerp(0.25, 0.9, t) * pulso
+    // Es una pista vista desde fuera: cuando la cámara se le acerca o entra (modo explorador, la cámara
+    // cruza la antesala detrás del personaje) se apaga; si no, cubriría la vista con un velo amarillo
+    const cerca = THREE.MathUtils.smoothstep(camera.position.distanceTo(halo.current.position), 2, 5)
+    const fuera = camera.position.z > -17.6 ? 1 : 0
+    halo.current.material.opacity = THREE.MathUtils.lerp(0.25, 0.9, t) * pulso * cerca * fuera
   })
   return (
     <sprite ref={halo} position={[4, 1.4, -18.2]} scale={[3.4, 3.4, 1]} name="resplandor-cueva">
