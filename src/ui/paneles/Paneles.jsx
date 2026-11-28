@@ -137,7 +137,9 @@ const EN_ORDEN_DE_VISITA = () => [...PROYECTOS].sort((a, b) => vuelta(a.mural.an
 function Proyecto() {
   const panel = useExperiencia((s) => s.panel)
   const abrirEn = useExperiencia((s) => s.abrirEn)
-  const cerrarPanel = useExperiencia((s) => s.cerrarPanel)
+  // Llegó por /proyecto/<id> (HU-26): su botón de salida dice "Explorar la isla". Antes había dos botones
+  // que hacían lo mismo, "Explorar la isla" y "Cerrar" (UX-01, H3)
+  const porEnlace = useExperiencia((s) => s.porEnlace)
   const indice = PROYECTOS.findIndex((p) => p.id === panel.id)
   const proyecto = PROYECTOS[indice]
   if (!proyecto) return null
@@ -151,11 +153,11 @@ function Proyecto() {
     <Panel
       lugar={M.lugar}
       seccion={titulo}
+      textoCerrar={porEnlace ? M.explorar : undefined}
       acciones={(
         <>
           <button type="button" className="boton" onClick={() => ir(-1)}><span aria-hidden="true">← </span>{M.anterior}</button>
           <button type="button" className="boton" onClick={() => ir(1)}>{M.siguiente}<span aria-hidden="true"> →</span></button>
-          <button type="button" className="boton" onClick={cerrarPanel}>{M.explorar}</button>
           <Link className="boton" to={`${RUTA_CLASICA}/proyecto/${proyecto.id}`}>{M.verClasico}</Link>
         </>
       )}

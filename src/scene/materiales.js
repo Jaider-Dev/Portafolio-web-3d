@@ -5,10 +5,12 @@ import * as THREE from 'three'
 // Biblioteca de materiales compartidos (HT-10) con texturas PBR (HU-12 · sesión 3). Las texturas se
 // generan en Blender (blender/texturas_pbr.py) y son grises claros: se multiplican por el color de la
 // paleta, que sigue mandando. Cada mapa tiene su papel:
-//   map (detalle, sRGB) · normalMap (relieve, lineal) · roughnessMap (brillo irregular, lineal)
+//   map (detalle, sRGB) · normalMap (relieve, lineal) · roughnessMap (brillo irregular, lineal) ·
+//   aoMap (oclusión de las grietas, lineal). Todos de 1024 px (HU-12). El suelo no lleva aoMap propio: el
+//   de la isla es la luz horneada (HT-13, isla/Isla.jsx)
 const RUTAS = {
-  roca: { map: '/textures/roca_detalle.webp', normalMap: '/textures/roca_normal.webp', roughnessMap: '/textures/roca_rugosidad.webp' },
-  suelo: { map: '/textures/suelo_detalle.webp', normalMap: '/textures/suelo_normal.webp' },
+  roca: { map: '/textures/roca_detalle.webp', normalMap: '/textures/roca_normal.webp', roughnessMap: '/textures/roca_rugosidad.webp', aoMap: '/textures/roca_oclusion.webp' },
+  suelo: { map: '/textures/suelo_detalle.webp', normalMap: '/textures/suelo_normal.webp', roughnessMap: '/textures/suelo_rugosidad.webp' },
 }
 
 function preparar(texturas) {

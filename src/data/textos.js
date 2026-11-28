@@ -3,6 +3,8 @@ export const TEXTOS = {
   titulo: 'Bitácora',
   carga: {
     progreso: (porcentaje) => `Trazando el mapa de la isla… ${porcentaje} %`,
+    // Al llegar al 100 % aún se compilan los shaders (UX-01, H1): que no parezca colgado
+    preparando: 'Preparando la isla…',
     frases: ['Avivando la fogata…', 'Afilando las runas…', 'Encendiendo las antorchas…', 'Llenando el río…'],
     pregunta: '¿Prefieres la versión clásica?',
     enlace: 'Abrir portafolio 2D',
@@ -32,6 +34,7 @@ export const TEXTOS = {
     clasicoAccesible: 'Portafolio clásico (versión 2D)',
     abrirSobreMi: (nombre, rol) => `${nombre}, ${rol}. Abrir Sobre mí`,
     region: 'Accesos de la isla',
+    salirCueva: 'Salir de la cueva',
   },
   // Modo explorador básico (19-nov): caminar con el personaje
   explorador: {

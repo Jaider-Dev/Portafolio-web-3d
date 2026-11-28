@@ -58,6 +58,7 @@ export const useExperiencia = create((set, get) => ({
   // Objetos interactivos ya abiertos (HT-11): muestran una marca sutil de visitado. Las runas del vado
   // se guardan como 'runa-<id>' y al activar las cinco se avisa "Habilidades completas" (HU-20)
   visitados: guardado.visitados ?? [],
+  porEnlace: false, // se llegó con /proyecto/<id>: la ficha ofrece "Explorar la isla" (HU-26)
   vistaMirador: false, // la cámara está en la vista panorámica del mirador de la cima (HU-25)
   ajustes: { sonido: false, calidad: 'auto', reducirMovimiento: prefiereReducirMovimiento(), ...guardado.ajustes },
   // Nivel que decide el monitor de rendimiento cuando la calidad es "auto" (HU-17). No se guarda:
@@ -81,17 +82,18 @@ export const useExperiencia = create((set, get) => ({
   },
   cerrarPanel: () => {
     const { fase, faseTrasPanel } = get()
-    if (fase === 'panel') set({ panel: null, fase: faseTrasPanel })
-    else set({ panel: null })
+    if (fase === 'panel') set({ panel: null, fase: faseTrasPanel, porEnlace: false })
+    else set({ panel: null, porEnlace: false })
   },
-  // `panel` permite llegar con otro panel abierto: "Ver proyectos" y /proyecto/<id> llegan a la cueva con
+  // `panel` permite llegar con otro panel abierto (o con `false`, sin ninguno: "Salir de la cueva"): "Ver proyectos" y /proyecto/<id> llegan a la cueva con
   // la ficha de un proyecto (HU-22, HU-26)
   viajar: (destino, panel) => {
     if (!LUGARES_POR_ID[destino]) return
     if (!puedePasar(get().fase, 'viajando')) return
     const seccion = PANEL_DE_LUGAR[destino]
     // El panel de la sección viaja abierto: al llegar ya está a la vista (como uno abierto durante el viaje)
-    set({ destino, panel: panel ?? (seccion ? { tipo: seccion } : null), menuViaje: false, fase: 'viajando', vistaMirador: false })
+    const abierto = panel === false ? null : panel ?? (seccion ? { tipo: seccion } : null)
+    set({ destino, panel: abierto, menuViaje: false, fase: 'viajando', vistaMirador: false })
   },
   // Abre un panel en su lugar: si la cámara ya está allí, solo lo abre; si no, viaja con él abierto
   // (la fogata, la mochila y los menhires encuadran su lugar antes de mostrar el contenido, HU-19)

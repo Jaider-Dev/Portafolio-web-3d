@@ -19,6 +19,8 @@ const textoDe = (notificacion) => {
 export function Notificaciones() {
   const notificacion = useExperiencia((s) => s.notificacion)
   const notificar = useExperiencia((s) => s.notificar)
+  // Con un panel abierto el aviso pasa a la izquierda: a la derecha tapaba la ficha (UX-01, H1)
+  const conPanel = useExperiencia((s) => s.fase === 'panel')
 
   useEffect(() => {
     if (!notificacion) return undefined
@@ -27,7 +29,7 @@ export function Notificaciones() {
   }, [notificacion, notificar])
 
   return (
-    <div className="notificaciones" aria-live="polite">
+    <div className={conPanel ? 'notificaciones notificaciones-izquierda' : 'notificaciones'} aria-live="polite">
       {notificacion && <p className="notificacion">{textoDe(notificacion)}</p>}
     </div>
   )

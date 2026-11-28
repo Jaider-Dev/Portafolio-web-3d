@@ -43,8 +43,11 @@ export default function Monitor() {
       dpr: estado.gl.getPixelRatio(),
     })
     window.__estadoR3F = estado
+    // HT-13: exporta la escena estática para hornear la luz en Blender (ver exportarHorneado.js)
+    window.__exportarHorneado = () => import('./exportarHorneado').then((m) => m.exportarHorneado(estado.scene))
     return () => {
       delete window.__escena
+      delete window.__exportarHorneado
       delete window.__estadoR3F
     }
   }, [estado])

@@ -4,7 +4,8 @@ import { useExperiencia } from '../store/useExperiencia'
 import { useDialogo } from './useDialogo'
 
 // Diálogo común de todas las secciones (HT-08): doble nombre, contenido, acciones y "Cerrar"
-export function Panel({ lugar, seccion, acciones, children }) {
+// `textoCerrar` cambia el nombre del botón de salida (la ficha abierta por enlace directo dice "Explorar la isla")
+export function Panel({ lugar, seccion, acciones, textoCerrar, children }) {
   const cerrarPanel = useExperiencia((s) => s.cerrarPanel)
   const menuAbierto = useExperiencia((s) => s.menuViaje)
   const contenedor = useRef(null)
@@ -18,7 +19,7 @@ export function Panel({ lugar, seccion, acciones, children }) {
         <div className="panel-contenido">{children}</div>
         <div className="acciones">
           {acciones}
-          <button type="button" className="boton" onClick={cerrarPanel}>{TEXTOS.panel.cerrar}</button>
+          <button type="button" className="boton" onClick={cerrarPanel}>{textoCerrar ?? TEXTOS.panel.cerrar}</button>
         </div>
       </div>
     </div>

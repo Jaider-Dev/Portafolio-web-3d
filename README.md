@@ -4,7 +4,7 @@ Portafolio profesional con forma de isla flotante que se recorre. Proyecto del c
 
 - **Demo:** <https://portafolio-web-3d.vercel.app> (versión clásica en [/clasico](https://portafolio-web-3d.vercel.app/clasico)). Cada *push* a `main` se despliega en Vercel.
 - **Repositorio:** <https://github.com/Jaider-Dev/Portafolio-web-3d>
-- **Estado:** *sprint* 2 en curso, "La isla respira". Del *sprint* 1: *blockout* navegable en modo panorámico, primeros modelos GLB, carga e intro, Sobre mí, contacto, menú de viaje y versión clásica en 2D. Del *sprint* 2: paleta de la imagen de referencia (`src/scene/paleta.js`) y dos horas del día, **mañana y noche** (botón ☀/☾, `src/scene/ambiente/Ambiente.jsx`), con el tema de la interfaz a juego. Nombre, rol, correo, LinkedIn y GitHub ya son los reales; el resto del contenido personal sigue con marcadores (`{RESUMEN}`, `{URL_CV}`…).
+- **Estado:** *sprint* 3, "La isla responde" (se entrega el 15-dic con el 4). Sprints 1 y 2 cerrados: isla navegable en modo panorámico, modelos de Blender, mañana y noche, sonido, idiomas, interacción unificada, runas, cueva con murales, mojones, cima y enlaces directos. El 27-nov: luz horneada en Blender (HT-13), masa rocosa modelada en Blender (HU-10), prototipo A/B de sombreado (HT-09) y correcciones de la inspección heurística (UX-01).
 
 ## Instalación y ejecución
 
@@ -26,6 +26,8 @@ npm run dev
 | `npm run fuente:generar` | Convierte Inter Bold a la fuente del texto 3D (`public/fonts/inter-700.typeface.json`), con tildes y eñe |
 
 **Solo en desarrollo:** `?depurar` muestra ejes y rejilla, `?sinwebgl` simula un navegador sin WebGL y `?fallarcarga` simula un error de carga. El panel de rendimiento aparece siempre en desarrollo y nunca en producción.
+
+**También en producción:** `?sombreado=toon` muestra la isla con la variante B del prototipo de sombreado (HT-09).
 
 ## Estructura
 
@@ -88,7 +90,35 @@ Presupuesto de calidad alta: ≤ 400 mil triángulos y ≤ 150 *draw calls*.
 
 Peso que descarga la isla: **455 KB con gzip** (0,19 s a 20 Mbps, sin contar el tiempo de ejecución).
 
+27-nov (*sprint* 3, versión de producción): la carga inicial pesa **2,3 MB** (0,95 s a 20 Mbps): 427 KB de JS con gzip, 1,1 MB de modelos y 0,8 MB de texturas (PBR de 1K y luz horneada). La cueva y el video no están en ella (HT-12). La intro aparece a los 4,3 s en el navegador integrado sin limitar la red.
+
 **Falta medir** los FPS en el portátil de referencia y en un móvil real. El panel de rendimiento marcó hasta 60 FPS en la vista de pruebas, pero esa vista no es un equipo de referencia.
+
+## Luz horneada (HT-13)
+
+Las sombras y la oclusión de todo lo que no se mueve se calculan una vez en Blender y viajan en una textura: `public/textures/isla-horneado.webp` (2048 px, 190 KB). Cada canal guarda un dato:
+
+| Canal | Dato | Uso en la isla (`src/scene/isla/Isla.jsx`) |
+|---|---|---|
+| R | Oclusión ambiental (rincones, pies de árboles, bajo la tienda y el puente) | `aoMap` en todas las calidades: oscurece la luz del cielo |
+| G | Sombra del sol de la mañana | Solo en calidad baja (sin sombra dinámica): multiplica la luz directa |
+| B | Sombra de la luna | Igual, de noche; se mezcla con G durante el cambio de hora |
+
+Las UV de horneado son la proyección en planta de la isla (`uvDeHorneado` en `terreno.js`, atributo `uv1`): un solo trozo, sin costuras. Para repetirlo:
+
+1. En desarrollo y en **calidad baja** (así solo se hornean los árboles que están en todas las calidades), en la consola: `await window.__exportarHorneado()`. Guarda la isla y todo lo que proyecta sombra en `blender/horneado/escena.glb`.
+2. `blender -b -P blender/hornear_isla.py -- 2048 32` (resolución y muestras; unos 5 min en CPU). Deja también cada canal en gris en `blender/horneado/{ao,sol,luna}.png`.
+
+| Calidad baja, campamento de mañana | *Draw calls* | Triángulos | Sombras |
+|---|---|---|---|
+| Antes (`docs/capturas/ht13-baja-sin-horneado.png`) | 64 | 84.939 | Ninguna: los objetos flotan sobre la hierba |
+| Después (`docs/capturas/ht13-baja-con-horneado.png`) | 64 | 84.939 | Sombras del sol y oclusión horneadas |
+
+El horneado no añade *draw calls* ni triángulos: es una textura más (190 KB) y una multiplicación en el *shader* del terreno. En calidad alta y media la sombra dinámica sigue al mando (el personaje y los objetos que se mueven la necesitan) y la oclusión horneada se suma a ella. La vegetación instanciada no lleva horneado propio: sus copias comparten geometría, así que no pueden tener cada una su textura. Sí proyecta su sombra horneada sobre el terreno.
+
+## Masa rocosa de la isla (HU-10)
+
+`blender/isla_masa.py` → `public/models/isla-masa.glb` (15.169 triángulos, 244 KB) y `blender/isla.blend` (en *quads*). Parte del cono que generaba el código (`blender/horneado/masa.glb`), con el borde superior fijo para que encaje con el terreno. Lo subdivide, lo desplaza con ruido de Voronoi y estratos, lo reduce con Decimate a caras grandes e irregulares y le añade puntas colgantes, raíces y musgo pintados por vértice con la paleta. La superficie por la que se camina sigue saliendo de `terreno.js`: de ella dependen la altura del explorador, el río y las coordenadas de 02 · Mapa.
 
 ## Advertencias conocidas
 

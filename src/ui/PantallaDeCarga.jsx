@@ -18,7 +18,7 @@ export function PantallaDeCarga({ porcentaje = 0 }) {
 
   return (
     <div className="pantalla">
-      <p className="pantalla-progreso" role="status">{TEXTOS.carga.progreso(porcentaje)}</p>
+      <p className="pantalla-progreso" role="status">{porcentaje >= 100 ? TEXTOS.carga.preparando : TEXTOS.carga.progreso(porcentaje)}</p>
       <progress className="pantalla-barra" max={100} value={porcentaje} aria-hidden="true" />
       <p aria-hidden="true">{frases[frase]}</p>
       <p>

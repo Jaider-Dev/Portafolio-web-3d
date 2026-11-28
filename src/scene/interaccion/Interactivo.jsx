@@ -25,16 +25,23 @@ import { registrar } from './registro'
 
 const FASES_ACTIVAS = ['explorando', 'panel']
 
+// En pantallas táctiles no hay "pasar el puntero": nada decía qué se puede tocar (UX-01, H6, gravedad 3).
+// Ahí lo no visitado late despacio (±3 % de escala), cada objeto a su ritmo para que no laten a la vez
+const TACTIL = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false)
+const LATIDO = 0.03
+
 // `etiquetaEn`: dónde anclar la etiqueta y la marca si el objeto no está en el origen del grupo (los
 // murales están pintados en coordenadas del mundo y no se escalan: realce = 1)
 export function Interactivo({ id, etiqueta, pista, alActivar, children, altura = 1.6, realce = 1.08, marca = true, etiquetaEn, ...props }) {
   const grupo = useRef()
+  const destello = useRef(0) // 1 al activar y baja a 0: un "pulso" breve de respuesta (UX-01, 3D-4)
   const [encima, setEncima] = useState(false)
   const visitado = useExperiencia((s) => s.visitados.includes(id))
   const activo = useExperiencia((s) => FASES_ACTIVAS.includes(s.fase))
   useCursor(encima && activo)
 
   const activar = () => {
+    destello.current = 1
     alActivar()
     useExperiencia.getState().marcarVisitado(id)
   }
@@ -43,11 +50,22 @@ export function Interactivo({ id, etiqueta, pista, alActivar, children, altura =
   useEffect(() => { activarRef.current = activar })
   useEffect(() => registrar(id, grupo.current, () => activarRef.current(), etiqueta), [id, etiqueta])
 
-  useFrame((_, delta) => {
-    const objetivo = encima && activo ? realce : 1
+  // Fase propia del latido táctil, estable por id (cada objeto late a su ritmo)
+  const fase = useRef([...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 7)
+
+  useFrame(({ clock }, delta) => {
+    const quieto = useExperiencia.getState().ajustes.reducirMovimiento
+    let objetivo = encima && activo ? realce : 1
+    if (!quieto && realce > 1) {
+      if (TACTIL && activo && !visitado) objetivo += LATIDO * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 2.4 + fase.current))
+      if (destello.current > 0) {
+        // crece un 12 % y vuelve en ~0,35 s
+        objetivo += 0.12 * Math.sin(destello.current * Math.PI)
+        destello.current = Math.max(0, destello.current - delta / 0.35)
+      }
+    }
     const escala = grupo.current.scale.x
     if (Math.abs(escala - objetivo) < 0.001) return
-    const quieto = useExperiencia.getState().ajustes.reducirMovimiento
     grupo.current.scale.setScalar(quieto ? objetivo : THREE.MathUtils.damp(escala, objetivo, 14, delta))
   })
 

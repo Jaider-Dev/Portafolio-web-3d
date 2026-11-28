@@ -9,7 +9,7 @@ const carpeta = resolve(dirname(fileURLToPath(import.meta.url)), '../public/mode
 const POR_DEFECTO = 5000 // objetos: tienda, puente, fogata…
 // Los kits de naturaleza suman todas sus piezas; en la escena cada pieza se dibuja instanciada
 const PRESUPUESTO = {
-  isla: 60000, 'isla-colision': 5000, cueva: 40000, personaje: 15000, 'personaje-3': 15000,
+  isla: 60000, 'isla-masa': 60000, 'isla-colision': 5000, cueva: 40000, personaje: 15000, 'personaje-3': 15000,
   'naturaleza/arboles': 15000, 'naturaleza/detalles': 5000, 'naturaleza/rocas': 5000,
 }
 const PESO_TOTAL_MAXIMO = 15 * 1024 * 1024

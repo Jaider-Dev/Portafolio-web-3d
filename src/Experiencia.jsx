@@ -22,6 +22,10 @@ import { lugarDeRuta, proyectoDeRuta, rutaDeEstado } from './utils/rutas'
 import './ui/ui.css'
 
 const Monitor = import.meta.env.DEV ? lazy(() => import('./scene/dev/Monitor')) : null
+// Prototipo A/B del sombreado (HT-09): solo con ?sombreado=toon, también en producción
+const SombreadoAB = new URLSearchParams(window.location.search).get('sombreado') === 'toon'
+  ? lazy(() => import('./scene/dev/SombreadoAB'))
+  : null
 const simulaErrorDeCarga = () => new URLSearchParams(window.location.search).has('fallarcarga')
 
 // Si falla la descarga de un recurso esencial, useGLTF lanza el error y llega aquí
@@ -57,7 +61,10 @@ function CargaLista() {
     const lugar = lugarDeRuta(pathname)
     const proyecto = PROYECTOS.find((p) => p.id === proyectoDeRuta(pathname))
     // Enlace directo: se salta la intro (04, R-E). Un proyecto lleva a la cueva con su ficha abierta (HU-26)
-    if (proyecto) viajar('cueva', { tipo: 'proyecto', id: proyecto.id })
+    if (proyecto) {
+      useExperiencia.setState({ porEnlace: true })
+      viajar('cueva', { tipo: 'proyecto', id: proyecto.id })
+    }
     else if (LUGARES_POR_ID[lugar]) viajar(lugar)
     else if (pathname !== '/') navigate('/', { replace: true }) // enlace inválido: intro normal
   }, [pathname, navigate])
@@ -119,6 +126,7 @@ export default function Experiencia() {
           </Suspense>
           <DirectorDeCamara />
           {Monitor && <Suspense fallback={null}><Monitor /></Suspense>}
+          {SombreadoAB && <Suspense fallback={null}><SombreadoAB /></Suspense>}
         </Canvas>
       </LimiteDeError>
 

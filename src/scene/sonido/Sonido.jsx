@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { MUNDO } from '../../data/mundo.js'
 import { useExperiencia } from '../../store/useExperiencia'
 import { useHora } from '../../store/hora'
+import { estadoCueva } from '../ambiente/transicion'
 import { llenarFogata, llenarGrillos, llenarRuido } from './sintesis.js'
 
 // Ambiente sonoro de la isla (HU-18, 05 §13, 06 §18). Silencio hasta que el visitante lo activa: el
@@ -22,12 +23,15 @@ const FUENTES = [
   { id: 'cascada-alta', posicion: [MUNDO.cascadaAlta.borde[0], 6, MUNDO.cascadaAlta.borde[2] + 0.5], sonido: 'rosa', volumen: 0.9, referencia: 5, filtro: ['lowpass', 2400] },
   { id: 'cascada-baja', posicion: [MUNDO.cascadaBaja[0], 0, MUNDO.cascadaBaja[2]], sonido: 'rosa', volumen: 0.6, referencia: 6, filtro: ['lowpass', 1800] },
   { id: 'rio-puente', posicion: MUNDO.puente, sonido: 'blanco', volumen: 0.35, referencia: 5, filtro: ['bandpass', 1100] },
-  { id: 'rio-vado', posicion: [0, 0, MUNDO.vado.z], sonido: 'blanco', volumen: 0.35, referencia: 5, filtro: ['bandpass', 900] },
+  { id: 'rio-vado', posicion: [(MUNDO.vado.desde + MUNDO.vado.hasta) / 2, 0, MUNDO.vado.z], sonido: 'blanco', volumen: 0.35, referencia: 5, filtro: ['bandpass', 900] },
 ]
 
 // Volumen general del ambiente (el autor lo pidió más bajo el 13-nov, de 1 a 0,45, y otra vez el 17-nov).
 // Es un fondo, no protagonista
 const VOLUMEN_GENERAL = 0.28
+
+// Frecuencia de corte del filtro de salida fuera y dentro de la cueva (Hz)
+const AMORTIGUAR = { fuera: 20000, dentro: 650 }
 
 const VOLUMEN = {
   viento: { manana: 0.16, noche: 0.1 },
@@ -152,8 +156,24 @@ function Ambiente() {
   const oyente = useMemo(() => {
     const o = new THREE.AudioListener()
     o.setMasterVolume(VOLUMEN_GENERAL)
+    // Filtro paso bajo en la salida: abierto fuera, cerrado en la cueva (HU-21: al cruzar la cortina
+    // el exterior se oye amortiguado, como a través de la roca)
+    const filtro = o.context.createBiquadFilter()
+    filtro.type = 'lowpass'
+    filtro.frequency.value = AMORTIGUAR.fuera
+    o.setFilter(filtro)
     return o
   }, [])
+
+  // Sigue a la luz de la cueva (estadoCueva.dentro, 0 fuera y 1 en la galería): frecuencia de corte en
+  // escala logarítmica, que el oído percibe pareja, y el volumen baja un poco
+  useFrame(() => {
+    const dentro = estadoCueva.dentro
+    const filtro = oyente.getFilter()
+    const t = oyente.context.currentTime
+    filtro.frequency.setTargetAtTime(AMORTIGUAR.fuera * (AMORTIGUAR.dentro / AMORTIGUAR.fuera) ** dentro, t, 0.1)
+    oyente.gain.gain.setTargetAtTime(VOLUMEN_GENERAL * (1 - 0.35 * dentro), t, 0.1)
+  })
   // El grafo se crea en un efecto y no en useMemo: StrictMode ejecuta useMemo dos veces en desarrollo
   // y la copia descartada seguiría sonando sin que nadie la pare
   const [ambiente, setAmbiente] = useState(null)

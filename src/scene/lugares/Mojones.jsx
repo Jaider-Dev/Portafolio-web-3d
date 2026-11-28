@@ -48,7 +48,7 @@ export function Mojones() {
         const hito = TRAYECTORIA[indice]
         return (
           <Interactivo key={id} id={`mojon-${id}`} etiqueta={TEXTOS.interaccion.mojon(hito.anio, hito.titulo)} pista={TEXTOS.interaccion.pistaMojon}
-            position={posicion} altura={1.85} realce={1.06}
+            position={posicion} altura={2.1} realce={1.06}
             alActivar={() => {
               const { abrirPanel, notificar } = useExperiencia.getState()
               abrirPanel({ tipo: 'hito', id })
@@ -57,8 +57,9 @@ export function Mojones() {
             {PILA.map(({ posicion: p, escala, pieza }, k) => (
               <mesh key={k} geometry={geometrias[pieza]} material={material} position={p} scale={escala} rotation-y={indice + k * 1.3} castShadow receiveShadow />
             ))}
-            <Billboard position={[0, 1.35, 0]}>
-              <Text font={FUENTE} fontSize={0.34} color={PALETA.nube} outlineWidth={0.025} outlineColor={PALETA.sombra} anchorY="middle">
+            <Billboard position={[0, 1.5, 0]}>
+              {/* 0,52 m (antes 0,34): desde el encuadre del sendero el año casi no se leía (UX-01, 3D-3) */}
+              <Text font={FUENTE} fontSize={0.52} color={PALETA.nube} outlineWidth={0.025} outlineColor={PALETA.sombra} anchorY="middle">
                 {hito.anio}
               </Text>
             </Billboard>

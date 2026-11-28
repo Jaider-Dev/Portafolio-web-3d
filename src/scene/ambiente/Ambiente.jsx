@@ -5,7 +5,7 @@ import { MUNDO } from '../../data/mundo.js'
 import { useExperiencia } from '../../store/useExperiencia'
 import { useHora } from '../../store/hora'
 import { AMBIENTES, DURACION_CAMBIO, PALETA } from '../paleta'
-import { transicionHora } from './transicion'
+import { estadoCueva, transicionHora } from './transicion'
 import { cuantos } from '../../utils/calidad.js'
 import { useCalidad } from '../useCalidad'
 import { GALERIA } from '../lugares/galeria'
@@ -150,6 +150,7 @@ export function Ambiente() {
       ? THREE.MathUtils.smoothstep(9 - Math.hypot(e.x - CENTRO_CUEVA.x, e.z - CENTRO_CUEVA.z), 0, 4)
       : 0
     const dentro = Math.max(dentroCamara, dentroPersonaje)
+    estadoCueva.dentro = dentro
     sol.current.intensity = mezcla(M.luz.intensidad, N.luz.intensidad, t) * (1 - 0.7 * dentro)
     sol.current.position.lerpVectors(...datos.posicion, t)
     relleno.current.color.lerpColors(...datos.relleno, t)

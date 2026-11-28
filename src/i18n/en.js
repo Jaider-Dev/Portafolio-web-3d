@@ -5,6 +5,7 @@ export const EN = {
     titulo: 'Bitácora',
     carga: {
       progreso: (porcentaje) => `Charting the island map… ${porcentaje} %`,
+      preparando: 'Getting the island ready…',
       frases: ['Stoking the campfire…', 'Sharpening the runes…', 'Lighting the torches…', 'Filling the river…'],
       pregunta: 'Prefer the classic version?',
       enlace: 'Open 2D portfolio',
@@ -34,6 +35,7 @@ export const EN = {
       clasicoAccesible: 'Classic portfolio (2D version)',
       abrirSobreMi: (nombre, rol) => `${nombre}, ${rol}. Open About me`,
       region: 'Island shortcuts',
+      salirCueva: 'Leave the cave',
     },
     murales: {
       destacado: 'Featured project',

@@ -1,14 +1,20 @@
 import { useMemo } from 'react'
+import { useGLTF, useTexture } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { transicionHora } from '../ambiente/transicion'
 import { PALETA } from '../paleta'
-import { alturaDelTerreno, CONTORNO, distanciaAlSendero, puntoDelContorno, SENDERO_DENSO } from './terreno.js'
+import { useCalidad } from '../useCalidad'
+import { alturaDelTerreno, CONTORNO, distanciaAlSendero, puntoDelContorno, SENDERO_DENSO, uvDeHorneado } from './terreno.js'
 import { useMaterialPBR, uvPorCaja } from '../materiales'
+import { MATERIAL_VEGETACION } from '../naturaleza/kit.js'
+
+// Luz horneada en Blender (HT-13, blender/hornear_isla.py): R = oclusión ambiental, G = sombra del sol,
+// B = sombra de la luna, sobre las UV de horneado (proyección en planta, canal uv1)
+const HORNEADO = '/textures/isla-horneado.webp'
 
 const SECTORES = 200
 const ANILLOS = 48
-
-// De arriba abajo: fracción del contorno y altura de cada anillo de la masa rocosa (cono invertido)
-const PERFIL_MASA = [[1, -6], [0.92, -9], [0.8, -12.5], [0.62, -16.5], [0.42, -20.5], [0.2, -24], [0.03, -26]]
 
 const unirCaras = (posiciones, indices) => {
   const indexada = new THREE.BufferGeometry()
@@ -93,59 +99,80 @@ function pintarPorPendiente(geometria) {
   return geometria
 }
 
-function crearMasa() {
-  const posiciones = []
-  const indices = []
-  // Mismos sectores que la superficie: su borde superior coincide vértice a vértice con el del terreno.
-  // Con 1 de cada 4 (antes) quedaban huecos de hasta 3,8 m detrás de la colina, donde el borde cambia
-  // de altura bruscamente. Cuesta ~2.200 triángulos más
-  const lados = SECTORES
-  const bordeSuperior = (sector) => {
-    const [x, z] = puntoDelContorno((sector / lados) * Math.PI * 2)
-    return [x, alturaDelTerreno(x, z), z]
-  }
-  for (let sector = 0; sector < lados; sector++) posiciones.push(...bordeSuperior(sector))
-  PERFIL_MASA.forEach(([fraccion, y]) => {
-    for (let sector = 0; sector < lados; sector++) {
-      const ondas = sector / 4 // misma irregularidad que con 50 lados: ondas suaves, no dientes
-      const irregular = 1 + 0.06 * Math.sin(ondas * 1.7 + y)
-      const [x, z] = puntoDelContorno((sector / lados) * Math.PI * 2, fraccion * irregular)
-      posiciones.push(x, y + 0.5 * Math.sin(ondas * 2.3), z)
-    }
-  })
-  for (let fila = 0; fila < PERFIL_MASA.length; fila++) {
-    for (let sector = 0; sector < lados; sector++) {
-      const siguiente = (sector + 1) % lados
-      const a = fila * lados + sector
-      const b = fila * lados + siguiente
-      const c = (fila + 1) * lados + sector
-      const d = (fila + 1) * lados + siguiente
-      indices.push(a, b, c, b, d, c)
-    }
-  }
-  const puntaInferior = posiciones.length / 3
-  posiciones.push(0, -27, CONTORNO.centroZ)
-  const ultimaFila = PERFIL_MASA.length * lados
-  for (let sector = 0; sector < lados; sector++) {
-    indices.push(ultimaFila + sector, ultimaFila + ((sector + 1) % lados), puntaInferior)
-  }
-  return unirCaras(posiciones, indices)
+// Masa rocosa bajo la isla (HU-10): modelada en Blender (blender/isla_masa.py) a partir del cono de
+// 8 anillos que se generaba aquí hasta el 27-nov. Su borde superior coincide con el contorno del terreno.
+// Lleva el color en cada vértice (roca y musgo de la paleta) y raíces que cuelgan del borde
+const MASA = '/models/isla-masa.glb'
+
+// Segundo juego de UV (uv1) para la textura horneada: la proyección en planta de cada vértice
+function conUvDeHorneado(geometria) {
+  const pos = geometria.attributes.position
+  const uv1 = new Float32Array(pos.count * 2)
+  for (let i = 0; i < pos.count; i++) uv1.set(uvDeHorneado(pos.getX(i), pos.getZ(i)), i * 2)
+  geometria.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2))
+  return geometria
 }
 
+const prepararHorneado = (textura) => {
+  textura.channel = 1 // lee uv1
+  textura.flipY = false // Blender guarda la imagen con la V invertida respecto de three
+  textura.colorSpace = THREE.NoColorSpace // son datos (sombra y oclusión), no color
+  textura.anisotropy = 4
+}
+
+// Sombra horneada (HT-13). El aoMap (canal R) oscurece solo la luz indirecta: siempre está. En calidad baja
+// no hay sombra dinámica (HU-17): ahí la sombra horneada del sol (G) o de la luna (B) multiplica la luz
+// directa, según la hora. Se inyecta en el shader estándar justo después de calcular la oclusión
+const uniformes = { sombraHorneada: { value: 0 }, nocheHorneada: { value: 0 } }
+function inyectarSombra(shader) {
+  shader.uniforms.sombraHorneada = uniformes.sombraHorneada
+  shader.uniforms.nocheHorneada = uniformes.nocheHorneada
+  shader.fragmentShader = `uniform float sombraHorneada;
+uniform float nocheHorneada;
+${shader.fragmentShader}`.replace(
+    '#include <aomap_fragment>',
+    `#include <aomap_fragment>
+    #ifdef USE_AOMAP
+    {
+      vec3 horneado = texture2D( aoMap, vAoMapUv ).rgb;
+      float sombra = mix( 1.0, mix( horneado.g, horneado.b, nocheHorneada ), sombraHorneada );
+      reflectedLight.directDiffuse *= sombra;
+      reflectedLight.directSpecular *= sombra;
+    }
+    #endif`,
+  )
+}
+const claveDelPrograma = () => 'isla-horneada'
+
 export function Isla() {
-  const superficie = useMemo(() => uvPorCaja(crearSuperficie(), 4), [])
-  const masa = useMemo(() => uvPorCaja(crearMasa(), 5), [])
+  const superficie = useMemo(() => conUvDeHorneado(uvPorCaja(crearSuperficie(), 4)), [])
+  const { nodes } = useGLTF(MASA)
+  const masa = useMemo(() => uvPorCaja(nodes.masa.geometry.clone(), 5), [nodes])
   const suelo = useMaterialPBR('suelo', 0.6)
   const roca = useMaterialPBR('roca')
+  const horneado = useTexture(HORNEADO, prepararHorneado)
+  const { perfil } = useCalidad()
+
+  useFrame(() => {
+    uniformes.sombraHorneada.value = perfil.sombras === 0 ? 1 : 0
+    uniformes.nocheHorneada.value = transicionHora.t
+  })
+
   return (
     <group name="isla">
-      <mesh geometry={superficie} castShadow receiveShadow>
+      <mesh geometry={superficie} castShadow receiveShadow name="isla-superficie">
         {/* El color viene de cada cara (vertexColors): hierba en lo llano y roca en lo empinado */}
-        <meshStandardMaterial {...suelo} vertexColors flatShading roughness={1} />
+        <meshStandardMaterial {...suelo} vertexColors flatShading roughness={1} aoMap={horneado}
+          onBeforeCompile={inyectarSombra} customProgramCacheKey={claveDelPrograma} />
       </mesh>
-      <mesh geometry={masa}>
-        <meshStandardMaterial {...roca} color={PALETA.roca} flatShading roughness={1} side={THREE.DoubleSide} />
+      <mesh geometry={masa} name="isla-masa">
+        {/* El color viene del modelo (roca y musgo); la textura de roca le da el detalle */}
+        <meshStandardMaterial {...roca} vertexColors flatShading roughness={1} side={THREE.DoubleSide} />
       </mesh>
+      <mesh geometry={nodes.raices.geometry} material={MATERIAL_VEGETACION} name="isla-raices" />
     </group>
   )
 }
+
+useTexture.preload(HORNEADO)
+useGLTF.preload(MASA)

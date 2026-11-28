@@ -21,6 +21,8 @@ export function HUD() {
   const alternarModo = useExperiencia((s) => s.alternarModo)
   const modo = useExperiencia((s) => s.modo)
   const cercano = useExperiencia((s) => s.cercano)
+  const zona = useExperiencia((s) => s.zona)
+  const viajar = useExperiencia((s) => s.viajar)
   const { pathname } = useLocation()
 
   useEffect(() => {
@@ -72,6 +74,13 @@ export function HUD() {
         <button type="button" className="boton hud-usar" onClick={() => activarInteractivo(cercano)}>
           <span className="solo-teclado">{TEXTOS.explorador.usar(etiquetaDe(cercano))}</span>
           <span className="solo-tactil">{TEXTOS.explorador.usarTactil(etiquetaDe(cercano))}</span>
+        </button>
+      )}
+      {/* Dentro de la cueva la cámara solo orbita en la galería: salir con el ratón no era posible, solo con
+          el menú (UX-01, 3D-2). Lleva al sendero, sin abrir su sección: al salir, el sendero queda a la vista */}
+      {zona === 'cueva' && fase === 'explorando' && modo === 'panoramico' && !cercano && (
+        <button type="button" className="boton hud-usar" onClick={() => viajar('sendero', false)}>
+          <span aria-hidden="true">← </span>{TEXTOS.hud.salirCueva}
         </button>
       )}
       <div className="hud-abajo">

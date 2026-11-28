@@ -8,7 +8,9 @@ export const MUNDO = {
   explorador: [-11.2, 3.4], // x, z: junto a la fogata, del lado del sendero (fuera del círculo de troncos)
   poste: [-9, 0, 9],
   letrero: [-11, 0, 10],
-  vado: { desde: -2, hasta: 2, y: -0.1, z: 8, piedras: 5 },
+  // Las 5 losas cruzan el río de orilla a orilla: en z = 8 su eje está en x = -1,5 y mide 3,5 m de ancho.
+  // Antes iban de x = -2 a 2 y las dos últimas quedaban en la orilla (UX-01, 3D-5; 27-nov)
+  vado: { desde: -3.1, hasta: 0.1, y: -0.1, z: 8, piedras: 5 },
   poza: { centro: [3, -0.3, -13], radio: 3.4 }, // a la altura del río: el agua de la poza sigue en él
   cascadaAlta: { borde: [4, 12, -17], ancho: 3 },
   repisa: { desde: 0, hasta: 4, y: 0, z: -17 },

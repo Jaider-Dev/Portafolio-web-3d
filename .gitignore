@@ -18,3 +18,8 @@ blender/__pycache__/
 blender/procedural/
 blender/personaje.blend
 blender/personaje.fbx
+
+# Horneado de la luz (HT-13): la escena exportada y las copias en gris por canal se regeneran
+# (README, "Luz horneada"). La base de la masa rocosa (masa.glb) sí se guarda: ya no se genera en el código
+blender/horneado/escena.glb
+blender/horneado/*.png

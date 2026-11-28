@@ -217,3 +217,19 @@ test('modo explorador: se alterna explorando, se guarda y avisa de los controles
   estado().alternarModo()
   assert.equal(estado().modo, 'panoramico')
 })
+
+test('"Salir de la cueva" viaja al sendero sin abrir su sección (UX-01, 3D-2)', () => {
+  en('explorando', { zona: 'cueva' })
+  estado().viajar('sendero', false)
+  assert.equal(estado().panel, null)
+  estado().llegar()
+  assert.equal(estado().fase, 'explorando')
+  assert.equal(estado().zona, 'sendero')
+})
+
+test('la ficha abierta por enlace ofrece "Explorar la isla" hasta cerrarla (UX-01, H3)', () => {
+  en('panel', { zona: 'cueva', panel: { tipo: 'proyecto', id: 'x' }, porEnlace: true, faseTrasPanel: 'explorando' })
+  estado().cerrarPanel()
+  assert.equal(estado().porEnlace, false)
+  assert.equal(estado().fase, 'explorando')
+})

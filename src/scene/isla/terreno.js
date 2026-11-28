@@ -4,6 +4,12 @@ import { ARROYO, CAUCE, MUNDO, SENDERO } from '../../data/mundo.js'
 
 export const CONTORNO = { centroZ: -5.5, rx: 28, rz: 29 }
 
+// Lienzo de la luz horneada en Blender (HT-13): un cuadrado de 60 m visto desde arriba que cubre toda la
+// isla. Las UV de horneado son la proyección en planta (x, z): un solo trozo, sin costuras. En las
+// paredes casi verticales la textura se estira, pero ahí la luz cambia poco
+export const LIENZO_HORNEADO = { x0: -30, z0: -35.5, lado: 60 }
+export const uvDeHorneado = (x, z) => [(x - LIENZO_HORNEADO.x0) / LIENZO_HORNEADO.lado, (z - LIENZO_HORNEADO.z0) / LIENZO_HORNEADO.lado]
+
 const limitar = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const suave = (a, b, x) => {
   const t = limitar((x - a) / (b - a))
