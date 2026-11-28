@@ -29,6 +29,8 @@ npm run dev
 
 **También en producción:** `?sombreado=toon` muestra la isla con la variante B del prototipo de sombreado (HT-09).
 
+**Versión clásica** (`/clasico`, rediseñada el 27-nov): portada con el cielo de la hora y una isla 3D en miniatura (`src/clasico/IslaMiniatura.jsx`, *chunk* aparte que solo se pide con WebGL; sin él, un SVG), runas, murales que se inclinan en 3D, sendero de mojones y apariciones al hacer scroll. Inter local con `@fontsource`.
+
 **Secreto:** en Ajustes, la flor tenue de la esquina activa el **modo cerezo**: copas rosas, pétalos que caen y polen rosado (`src/scene/naturaleza/Cerezo.jsx`, 05 · Estilo §18).
 
 ## Estructura

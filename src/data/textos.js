@@ -199,6 +199,15 @@ export const TEXTOS = {
     verEnIsla: 'Ver en la isla',
     verProyectos: 'Ver proyectos',
     contacto: 'Contacto',
+    // Rediseño del 27-nov: portada, tarjetas y pie
+    saludo: 'Hola, soy',
+    bajar: 'Bajar a las secciones',
+    recorrerIsla: 'Recorrer la isla 3D',
+    destacado: 'Destacado',
+    verCaso: 'Ver el caso',
+    escribir: 'Escribir un correo',
+    hablemos: '¿Construimos algo juntos?',
+    pie: (nombre) => `${nombre} · Hecho con React, Three.js y Blender`,
     secciones: {
       'sobre-mi': { titulo: 'Sobre mí', lugar: 'Campamento base' },
       habilidades: { titulo: 'Habilidades', lugar: 'Vado de las runas' },
