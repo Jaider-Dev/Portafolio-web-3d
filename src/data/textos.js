@@ -125,6 +125,7 @@ export const TEXTOS = {
       baja: { titulo: 'Baja', detalle: 'Sin sombras: para equipos modestos y móviles' },
     },
     ahora: (nivel) => `Ahora mismo: ${nivel}`,
+    cerezo: 'Cerezos en flor', // botón secreto (solo una flor): su nombre accesible
   },
   // El botón de idioma se rotula en el idioma al que lleva: quien no lee español entiende "EN"
   idioma: {
@@ -181,6 +182,8 @@ export const TEXTOS = {
     calidad: (nivel) => `Calidad ajustada a ${nivel} para que la isla vaya fluida`,
     habilidades: 'Habilidades completas: activaste las cinco runas',
     mirarAtras: 'Mira atrás: el humo del campamento sigue ahí.',
+    cerezo: 'Los cerezos florecieron 🌸',
+    cerezoFin: 'Los cerezos vuelven a ser verdes',
     mirador: 'Toda la isla desde el mirador. Arrastra para volver a mover la cámara.',
     explorador: 'Camina con WASD o las flechas, corre con Shift, salta con Espacio y usa lo cercano con E. Arrastra para girar la cámara.',
     exploradorTactil: 'Camina con el joystick (hasta el borde para correr) y salta con el botón. Arrastra para girar la cámara.',

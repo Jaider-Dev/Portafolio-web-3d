@@ -60,7 +60,8 @@ export const useExperiencia = create((set, get) => ({
   visitados: guardado.visitados ?? [],
   porEnlace: false, // se llegó con /proyecto/<id>: la ficha ofrece "Explorar la isla" (HU-26)
   vistaMirador: false, // la cámara está en la vista panorámica del mirador de la cima (HU-25)
-  ajustes: { sonido: false, calidad: 'auto', reducirMovimiento: prefiereReducirMovimiento(), ...guardado.ajustes },
+  // cerezo: modo secreto de Ajustes (27-nov, pedido del autor): las copas de los árboles en flor
+  ajustes: { sonido: false, calidad: 'auto', reducirMovimiento: prefiereReducirMovimiento(), cerezo: false, ...guardado.ajustes },
   // Nivel que decide el monitor de rendimiento cuando la calidad es "auto" (HU-17). No se guarda:
   // cada visita vuelve a empezar según el dispositivo
   calidadAuto: nivelInicial(),

@@ -95,8 +95,24 @@ function Ajustes() {
   const cambiarAjuste = useExperiencia((s) => s.cambiarAjuste)
   const idioma = useIdioma((s) => s.idioma)
   const elegirIdioma = useIdioma((s) => s.elegir)
+  const cerezo = useExperiencia((s) => s.ajustes.cerezo)
+  const alternarCerezo = () => {
+    cambiarAjuste('cerezo', !cerezo)
+    useExperiencia.getState().notificar({ tipo: 'cerezo', activo: !cerezo })
+  }
   return (
     <Panel lugar={A.lugar} seccion={A.seccion}>
+      {/* Secreto (27-nov): una flor pequeña, sin texto, en la esquina del panel. Convierte los árboles en
+          cerezos en flor y hace caer pétalos (scene/naturaleza/Cerezo.jsx). Para el lector de pantalla
+          sí tiene nombre y estado (aria-pressed) */}
+      <button type="button" className="boton-secreto" aria-pressed={cerezo} aria-label={A.cerezo} title={A.cerezo} onClick={alternarCerezo}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          {[0, 72, 144, 216, 288].map((giro) => (
+            <ellipse key={giro} cx="12" cy="6.5" rx="3.4" ry="5" transform={`rotate(${giro} 12 12)`} />
+          ))}
+          <circle cx="12" cy="12" r="2.2" className="boton-secreto-centro" />
+        </svg>
+      </button>
       {/* Cada idioma con su propio nombre (y su lang): se reconoce sin saber el otro */}
       <fieldset className="opciones">
         <legend>{TEXTOS.idioma.titulo}</legend>

@@ -11,6 +11,7 @@ const textoDe = (notificacion) => {
   if (notificacion.tipo === 'habilidades') return TEXTOS.notificacion.habilidades
   if (notificacion.tipo === 'mirarAtras') return TEXTOS.notificacion.mirarAtras
   if (notificacion.tipo === 'mirador') return TEXTOS.notificacion.mirador
+  if (notificacion.tipo === 'cerezo') return notificacion.activo ? TEXTOS.notificacion.cerezo : TEXTOS.notificacion.cerezoFin
   if (notificacion.tipo === 'explorador') return tactil() ? TEXTOS.notificacion.exploradorTactil : TEXTOS.notificacion.explorador
   if (notificacion.tipo === 'calidad') return TEXTOS.notificacion.calidad(TEXTOS.ajustes.opciones[notificacion.nivel].titulo.toLowerCase())
   return TEXTOS.notificacion.enlacePendiente(notificacion.destino)

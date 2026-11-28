@@ -3,7 +3,13 @@ import { Instance, Instances } from '@react-three/drei'
 import { useCalidad } from '../useCalidad'
 import { alturaDelTerreno } from '../isla/terreno.js'
 import { ARBOLES, elegir, generador, MATERIAL_VEGETACION, porPieza, useKit } from './kit.js'
+import { Cerezo } from './Cerezo'
+import { MATERIAL_ARBOLES } from './floracion.js'
 import { lugarLibre } from './ubicacion.js'
+
+// Modo cerezo: florecen los árboles de hoja ancha; pinos y abetos siguen verdes, como en los jardines
+// japoneses (y el rosa destaca más junto al verde)
+const materialDe = (pieza) => (/^(pino|abeto)/.test(pieza) ? MATERIAL_VEGETACION : MATERIAL_ARBOLES)
 
 // Bosque de 02 · Mapa §1: rodea la colina y el campamento, sin tapar caminos ni puntos de interés.
 // Antes eran conos; desde el 17-nov son árboles grandes de Blender (kit de árboles) repartidos por zonas
@@ -51,13 +57,15 @@ export function Bosque() {
   return (
     <group name="bosque">
       {porPieza(arboles).map(([pieza, grupo]) => (
-        <Instances key={pieza} name={pieza} limit={grupo.length} geometry={geometrias[pieza]} material={MATERIAL_VEGETACION} castShadow receiveShadow>
+        <Instances key={pieza} name={pieza} limit={grupo.length} geometry={geometrias[pieza]} material={materialDe(pieza)} castShadow receiveShadow>
           {grupo.map(({ x, z, escala, giro }) => (
             // un poco hundido: en las laderas la base no queda en el aire
             <Instance key={`${x},${z}`} position={[x, alturaDelTerreno(x, z) - 0.15, z]} rotation-y={giro} scale={escala} />
           ))}
         </Instances>
       ))}
+      {/* Modo cerezo (secreto de Ajustes): copas rosas y pétalos que caen */}
+      <Cerezo arboles={[...POSICIONES, HITO]} />
     </group>
   )
 }

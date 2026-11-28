@@ -60,6 +60,7 @@ export const EN = {
         baja: { titulo: 'Low', detalle: 'No shadows: for modest computers and phones' },
       },
       ahora: (nivel) => `Right now: ${nivel}`,
+      cerezo: 'Cherry blossoms',
     },
     idioma: {
       titulo: 'Language',
@@ -115,6 +116,8 @@ export const EN = {
       calidad: (nivel) => `Quality set to ${nivel} so the island runs smoothly`,
       habilidades: 'Skills complete: you activated all five runes',
       mirarAtras: 'Look back: the smoke from the camp is still there.',
+      cerezo: 'The cherry trees are in bloom 🌸',
+      cerezoFin: 'The cherry trees turn green again',
       mirador: 'The whole island from the lookout. Drag to move the camera again.',
       explorador: 'Walk with WASD or the arrow keys, run with Shift, jump with Space and use what is nearby with E. Drag to turn the camera.',
       exploradorTactil: 'Walk with the joystick (push it to the edge to run) and jump with the button. Drag to turn the camera.',

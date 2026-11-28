@@ -19,6 +19,11 @@ export const PALETA = {
   sombra: '#2a2620', // huecos (entrada de la tienda)
   letrero: '#3a2818', // texto de las flechas del poste
   realce: '#f4af36', // lo que se puede tocar: el ámbar del fuego
+  // Modo cerezo (27-nov-2026, pedido del autor): las copas en flor, como en la primavera japonesa (sakura).
+  // Tres rosas: la sombra de la copa, el pétalo y su borde iluminado. Solo se usan con el modo activo
+  cerezoSombra: '#e0739f',
+  cerezo: '#f79cc2',
+  cerezoClaro: '#ffc4db',
   // El explorador (15-nov-2026, elegidos por el autor: piel trigueña clara, cabello negro y liso). Su ropa sale
   // de la paleta: túnica = agua (azul), cota de malla = roca, hombrera = piedra, cuero = madera y letrero,
   // pantalón = humo, hebillas y farol = fuego

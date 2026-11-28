@@ -42,12 +42,13 @@ function Grupo({ zonas, color, tamano, velocidad, opacidad, ruido }) {
 
 export function Particulas() {
   const noche = useHora((s) => s.hora === 'noche')
+  const cerezo = useExperiencia((s) => s.ajustes.cerezo) // en el modo cerezo el polen es rosado
   const [cx, , cz] = GALERIA.centro
   return (
     <group name="particulas">
       {noche
         ? <Grupo zonas={LUCIERNAGAS} color={PALETA.realce} tamano={5} velocidad={0.35} opacidad={1} ruido={1.5} />
-        : <Grupo zonas={POLEN} color={PALETA.nube} tamano={2.5} velocidad={0.2} opacidad={0.6} ruido={1} />}
+        : <Grupo zonas={POLEN} color={cerezo ? PALETA.cerezoClaro : PALETA.nube} tamano={2.5} velocidad={0.2} opacidad={0.6} ruido={1} />}
       {/* Polvo suspendido en la galería: brilla con la luz de las antorchas */}
       <Grupo zonas={[{ x: cx, z: cz, escala: [10, 3, 8], alto: -alturaDelTerreno(cx, cz) + 1.8, cantidad: 45 }]}
         color={PALETA.humo} tamano={2} velocidad={0.12} opacidad={0.5} ruido={0.6} />

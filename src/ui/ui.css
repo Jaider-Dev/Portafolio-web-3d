@@ -273,3 +273,28 @@ html:has(.experiencia), body:has(.experiencia) {
   .intro { bottom: 1rem; padding: 1rem; }
   .intro .acciones { flex-direction: column; }
 }
+
+/* Botón secreto del panel de Ajustes (modo cerezo, 27-nov): una flor pequeña y tenue en la esquina
+   superior derecha; se aviva al pasar por encima y queda rosa mientras el modo está activo */
+.panel { position: relative; }
+.boton-secreto {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto);
+  opacity: 0.22;
+  cursor: pointer;
+  transition: opacity var(--velocidad), transform var(--velocidad), color var(--velocidad);
+}
+.boton-secreto svg { fill: currentColor; }
+.boton-secreto-centro { fill: var(--superficie); }
+.boton-secreto:hover, .boton-secreto:focus-visible { opacity: 0.85; transform: rotate(36deg); }
+.boton-secreto[aria-pressed="true"] { color: #f2a6c4; opacity: 1; }

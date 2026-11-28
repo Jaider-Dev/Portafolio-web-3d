@@ -29,6 +29,8 @@ npm run dev
 
 **También en producción:** `?sombreado=toon` muestra la isla con la variante B del prototipo de sombreado (HT-09).
 
+**Secreto:** en Ajustes, la flor tenue de la esquina activa el **modo cerezo**: copas rosas, pétalos que caen y polen rosado (`src/scene/naturaleza/Cerezo.jsx`, 05 · Estilo §18).
+
 ## Estructura
 
 ```
