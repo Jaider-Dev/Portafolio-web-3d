@@ -32,16 +32,16 @@ export function alturaPuente(x, z) {
   return 0.1 + (PUENTE.alto - 0.1) * (1 - t * t)
 }
 
-// Mojones del sendero (los mismos de lugares/Mojones.jsx: fracción del recorrido y lado)
-const FRACCIONES_MOJONES = [0.12, 0.34, 0.56, 0.78, 0.92]
-const APARTE_MOJON = 1.3
-function posicionMojon(fraccion, lado) {
+// Hitos del sendero (los mismos de lugares/Hitos.jsx: fracción del recorrido y lado)
+const FRACCIONES_HITOS = [0.12, 0.34, 0.56, 0.78, 0.92]
+const APARTE_HITO = 1.3
+function posicionHito(fraccion, lado) {
   const n = SENDERO_DENSO.length
   const i = Math.min(n - 2, Math.floor(fraccion * (n - 1)))
   const [x0, z0] = SENDERO_DENSO[i]
   const [x1, z1] = SENDERO_DENSO[i + 1]
   const largo = Math.hypot(x1 - x0, z1 - z0) || 1
-  return [x0 - ((z1 - z0) / largo) * APARTE_MOJON * lado, z0 + ((x1 - x0) / largo) * APARTE_MOJON * lado]
+  return [x0 - ((z1 - z0) / largo) * APARTE_HITO * lado, z0 + ((x1 - x0) / largo) * APARTE_HITO * lado]
 }
 
 // El hongo comestible del claro (lugares/Hongo.jsx): se puede rodear pero no atravesar
@@ -57,9 +57,9 @@ export const OBSTACULOS = [
   { x: HONGO.x, z: HONGO.z, r: 0.35 },
   // Menhires de cada lugar
   ...LUGARES.map((l) => ({ x: l.menhir[0], z: l.menhir[2], r: 0.65 })),
-  // Mojones de la trayectoria
+  // Hitos de la trayectoria
   ...TRAYECTORIA.map((_, i) => {
-    const [x, z] = posicionMojon(FRACCIONES_MOJONES[i] ?? 0.95, i % 2 ? -1 : 1)
+    const [x, z] = posicionHito(FRACCIONES_HITOS[i] ?? 0.95, i % 2 ? -1 : 1)
     return { x, z, r: 0.55 }
   }),
   // Troncos de los árboles del bosque y del hito de la cima

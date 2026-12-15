@@ -384,7 +384,7 @@
   border-radius: 14px;
 }
 
-/* ---------- Trayectoria: sendero de mojones ---------- */
+/* ---------- Trayectoria: sendero de hitos ---------- */
 
 .sendero { position: relative; margin: 0; padding: 0 0 0 0.5rem; list-style: none; }
 .sendero::before {
@@ -397,8 +397,8 @@
   background: repeating-linear-gradient(180deg, #e3ba75 0 10px, transparent 10px 18px);
   border-radius: 3px;
 }
-.mojon { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1.5rem; padding: 0 0 2rem; }
-.mojon-anio {
+.hito { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1.5rem; padding: 0 0 2rem; }
+.hito-anio {
   position: relative;
   z-index: 1;
   display: grid;
@@ -412,16 +412,16 @@
   box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.6), inset 0 -4px 0 rgb(0 0 0 / 0.18);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
-.mojon-texto {
+.hito-texto {
   padding: 1.1rem 1.25rem;
   background: var(--tarjeta);
   border: 1px solid color-mix(in srgb, var(--borde) 40%, transparent);
   border-radius: 14px;
   box-shadow: var(--sombra-tarjeta);
 }
-.mojon-texto h3 { margin: 0; font-size: 1.1rem; }
-.mojon-texto p { margin: 0.35rem 0 0; }
-.mojon-lugar { font-size: 0.9rem; font-weight: 600; color: var(--enfasis-borde); }
+.hito-texto h3 { margin: 0; font-size: 1.1rem; }
+.hito-texto p { margin: 0.35rem 0 0; }
+.hito-lugar { font-size: 0.9rem; font-weight: 600; color: var(--enfasis-borde); }
 
 /* ---------- Visión ---------- */
 
@@ -526,8 +526,8 @@
   .portada-isla { order: -1; height: 300px; margin: -1rem -1rem 0; }
   .sobre-mi, .murales, .mural-destacado, .vision-datos, .caso-apartados { grid-template-columns: 1fr; }
   .mural-destacado .mural-pintura { min-height: 200px; }
-  .mojon { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; }
-  .mojon-anio { width: 4.5rem; }
+  .hito { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; }
+  .hito-anio { width: 4.5rem; }
   .sendero::before { left: 2.75rem; }
   .caso-glifo { display: none; }
 }

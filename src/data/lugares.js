@@ -17,7 +17,7 @@ export const LUGARES = [
     camara: { posicion: [4, 2.1, -21.4], objetivo: [4, 1.7, -24.3] },
   },
   {
-    id: 'sendero', nombre: 'Sendero de los mojones', seccion: 'Trayectoria', glifo: 'G4',
+    id: 'sendero', nombre: 'Sendero de los hitos', seccion: 'Trayectoria', glifo: 'G4',
     menhir: [12.4, 6.3, -5.4], llegada: [9, 7, -5], // a la derecha del camino al subir (no en medio)
     camara: { posicion: [16, 11, 2], objetivo: [9, 7, -7] },
   },

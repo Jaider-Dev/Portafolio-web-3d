@@ -7,7 +7,7 @@ import { uvDeHorneado } from '../isla/terreno.js'
 // (blender/hornear_isla.py) y lo guarda en blender/horneado/escena.glb.
 //   · "receptor": la superficie de la isla, con las UV de horneado (proyección en planta, uvDeHorneado)
 //   · "oclusores": todo lo que proyecta sombra (castShadow), ya en coordenadas del mundo y unido en una
-//     sola malla: árboles (instancias), tienda, puente, rocas, menhires, mojones, la colina…
+//     sola malla: árboles (instancias), tienda, puente, rocas, menhires, hitos, la colina…
 // Se toma de la escena que se está viendo: las posiciones son exactamente las de la isla, sin copiar la
 // lógica de colocación a Python. Hay que ejecutarlo en calidad BAJA: así solo se hornean los árboles que
 // están en todas las calidades (en baja se quita la mitad, y su sombra horneada quedaba en el suelo vacío).

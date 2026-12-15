@@ -1,4 +1,4 @@
-// Un mojón por hito, en orden cronológico de abajo hacia arriba. Del CV del autor (17-nov-2026)
+// Un hito por hito, en orden cronológico de abajo hacia arriba. Del CV del autor (17-nov-2026)
 export const TRAYECTORIA = [
   {
     id: 'mision-tic', anio: '2022', titulo: 'Misión TIC: programación y aplicaciones web',

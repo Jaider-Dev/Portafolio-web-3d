@@ -369,7 +369,7 @@ function Runa() {
   )
 }
 
-// Tarjeta de un mojón del sendero (HU-24): año, título, lugar y una línea de logro
+// Tarjeta de un hito del sendero (HU-24): año, título, lugar y una línea de logro
 function Hito() {
   const panel = useExperiencia((s) => s.panel)
   const abrirPanel = useExperiencia((s) => s.abrirPanel)

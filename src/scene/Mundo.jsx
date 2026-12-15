@@ -10,7 +10,7 @@ import { Cueva } from './lugares/Cueva'
 import { Faroles } from './lugares/Faroles'
 import { EtiquetasDeLugares } from './lugares/EtiquetasDeLugares'
 import { Campamento, Cima, Menhires, Puente, Sendero } from './lugares/Lugares'
-import { Mojones } from './lugares/Mojones'
+import { Hitos } from './lugares/Hitos'
 import { Hongo } from './lugares/Hongo'
 import { Runas } from './lugares/Runas'
 import { Letrero, Poste } from './lugares/Senales'
@@ -49,7 +49,7 @@ export function Mundo() {
       <Runas />
       <Cueva />
       <Sendero />
-      <Mojones />
+      <Hitos />
       <Cima />
       <Menhires />
       <EtiquetasDeLugares />

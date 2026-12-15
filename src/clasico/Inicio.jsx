@@ -135,11 +135,11 @@ export function Inicio() {
       <Seccion id="trayectoria" numero={4}>
         <ol className="sendero">
           {TRAYECTORIA.map((hito, i) => (
-            <li key={hito.id} className="mojon revelar" style={{ '--retraso': `${i * 90}ms` }}>
-              <span className="mojon-anio">{hito.anio}</span>
-              <div className="mojon-texto">
+            <li key={hito.id} className="hito revelar" style={{ '--retraso': `${i * 90}ms` }}>
+              <span className="hito-anio">{hito.anio}</span>
+              <div className="hito-texto">
                 <h3>{hito.titulo}</h3>
-                <p className="mojon-lugar">{hito.lugar}</p>
+                <p className="hito-lugar">{hito.lugar}</p>
                 <p>{hito.logro}</p>
               </div>
             </li>

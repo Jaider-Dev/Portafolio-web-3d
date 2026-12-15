@@ -73,8 +73,8 @@ export const TEXTOS = {
     mural: 'Clic para ver la ficha',
     runa: (categoria) => `Runa de ${categoria}`,
     pistaRuna: 'Clic para activarla',
-    mojon: (anio, titulo) => `${anio} · ${titulo}`,
-    pistaMojon: 'Clic para leer el hito',
+    hito: (anio, titulo) => `${anio} · ${titulo}`,
+    pistaHito: 'Clic para leer el hito',
     manantial: 'Manantial · Visión',
     pistaManantial: 'Clic para saber qué busco',
     hongo: 'Hongo del claro',
@@ -89,7 +89,7 @@ export const TEXTOS = {
     activadas: (n, total) => `${n} de ${total} runas activadas`,
   },
   hito: {
-    lugar: 'Sendero de los mojones',
+    lugar: 'Sendero de los hitos',
     todos: 'Ver toda la trayectoria',
   },
   vision: {
@@ -255,7 +255,7 @@ export const TEXTOS = {
       'sobre-mi': { titulo: 'Sobre mí', lugar: 'Campamento base' },
       habilidades: { titulo: 'Habilidades', lugar: 'Vado de las runas' },
       proyectos: { titulo: 'Proyectos', lugar: 'Cueva de los murales' },
-      trayectoria: { titulo: 'Trayectoria', lugar: 'Sendero de los mojones' },
+      trayectoria: { titulo: 'Trayectoria', lugar: 'Sendero de los hitos' },
       vision: { titulo: 'Visión', lugar: 'Cima del manantial' },
       contacto: { titulo: 'Contacto y CV', lugar: 'Diario del explorador' },
     },
