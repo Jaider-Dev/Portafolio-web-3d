@@ -251,6 +251,21 @@ test('pistas del diario: la actividad se registra al viajar, descubrir y caminar
   assert.ok(estado().ultimaActividad > 0, 'viajar también cuenta como actividad')
 })
 
+test('el hongo: comerlo arranca 30 s de efecto y al vencer se vuelve a caminar normal', () => {
+  en('explorando', { borracho: false, borrachoHasta: 0 })
+  const antes = Date.now()
+  estado().comerHongo()
+  assert.equal(estado().borracho, true)
+  assert.ok(estado().borrachoHasta >= antes + 29_000 && estado().borrachoHasta <= Date.now() + 31_000, 'el temporizador es de 30 s')
+  assert.deepEqual(estado().notificacion, { tipo: 'hongo' })
+  assert.equal(estado().pasarEfectoHongo(), false, 'aun no vence: sigue borracho')
+  useExperiencia.setState({ borrachoHasta: Date.now() - 1 })
+  assert.equal(estado().pasarEfectoHongo(), true)
+  assert.equal(estado().borracho, false)
+  assert.deepEqual(estado().notificacion, { tipo: 'sobrio' })
+  assert.equal(estado().pasarEfectoHongo(), false, 'el aviso de sobrio sale una sola vez')
+})
+
 test('la ficha abierta por enlace ofrece "Explorar la isla" hasta cerrarla (UX-01, H3)', () => {
   en('panel', { zona: 'cueva', panel: { tipo: 'proyecto', id: 'x' }, porEnlace: true, faseTrasPanel: 'explorando' })
   estado().cerrarPanel()

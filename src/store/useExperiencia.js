@@ -47,6 +47,10 @@ export const PANEL_DE_LUGAR = { rio: 'habilidades', sendero: 'trayectoria', cima
 export const LUGARES_ESPECIALES = { borde: { nombre: 'Borde de la cascada baja', seccion: 'Secreto' } }
 export const TOTAL_LUGARES = Object.keys(LUGARES_POR_ID).length + Object.keys(LUGARES_ESPECIALES).length
 
+// El hongo del claro (extra lúdico del 15-dic): al comérselo, 30 s de caminata de borracho
+// (sin correr); al pasar el tiempo, se vuelve a caminar y correr normal
+export const DURACION_HONGO_MS = 30_000
+
 export const useExperiencia = create((set, get) => ({
   fase: 'cargando', // 'cargando' | 'intro' | 'vuelo' | 'explorando' | 'panel' | 'viajando' | 'fallback'
   faseTrasPanel: 'explorando',
@@ -64,6 +68,8 @@ export const useExperiencia = create((set, get) => ({
   // se guardan como 'runa-<id>' y al activar las cinco se avisa "Habilidades completas" (HU-20)
   visitados: guardado.visitados ?? [],
   ultimaActividad: Date.now(), // última acción del visitante: de aquí salen las pistas del diario (HU-34)
+  borracho: false, // efecto del hongo comido: camina tambaleándose y no puede correr (30 s)
+  borrachoHasta: 0,
   porEnlace: false, // se llegó con /proyecto/<id>: la ficha ofrece "Explorar la isla" (HU-26)
   vistaMirador: false, // la cámara está en la vista panorámica del mirador de la cima (HU-25)
   // cerezo: modo secreto de Ajustes (27-nov, pedido del autor): las copas de los árboles en flor
@@ -81,6 +87,18 @@ export const useExperiencia = create((set, get) => ({
     if (get().fase === 'intro') set({ fase: 'vuelo', destino: 'campamento' })
   },
   registrarActividad: () => set({ ultimaActividad: Date.now() }),
+  // Comer el hongo: arranca el temporizador del efecto (30 s) y avisa por el diario
+  comerHongo: () => {
+    set({ borracho: true, borrachoHasta: Date.now() + DURACION_HONGO_MS, notificacion: { tipo: 'hongo' } })
+    get().registrarActividad()
+  },
+  // Al vencer el temporizador (lo vigila el Caminante cada fotograma): se acabó el efecto.
+  // Devuelve si había efecto para que el aviso de "sobrio" solo salga una vez
+  pasarEfectoHongo: () => {
+    if (!get().borracho || Date.now() < get().borrachoHasta) return false
+    set({ borracho: false, borrachoHasta: 0, notificacion: { tipo: 'sobrio' } })
+    return true
+  },
   abrirPanel: (panel) => {
     get().registrarActividad()
     const { fase } = get()

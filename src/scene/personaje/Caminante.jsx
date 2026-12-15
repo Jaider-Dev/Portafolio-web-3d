@@ -118,10 +118,11 @@ function CaminanteActivo() {
     if (s.destino === 'cueva') EXPLORADOR.giro = Math.PI
   }), [])
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const g = grupo.current
     if (!g) return
     const estado = useExperiencia.getState()
+    estado.pasarEfectoHongo() // a los 30 s se acaba la borrachera y vuelve caminar/correr normal
     const dt = Math.min(delta, 0.1)
     const teclas = pulsadas.current
     const tiene = (accion) => TECLAS[accion].some((codigo) => teclas.has(codigo))
@@ -145,11 +146,12 @@ function CaminanteActivo() {
       const escala = fuerza / Math.hypot(haciaAdelante, haciaElLado)
       const dx = (fx * haciaAdelante - fz * haciaElLado) * escala
       const dz = (fz * haciaAdelante + fx * haciaElLado) * escala
-      // Con el joystick se corre al llevarlo hasta el borde
-      const corre = tiene('correr') || Math.hypot(ENTRADA.adelante, ENTRADA.lado) > 0.95
+      // Con el joystick se corre al llevarlo hasta el borde; con el efecto del hongo no se puede correr
+      const corre = (tiene('correr') || Math.hypot(ENTRADA.adelante, ENTRADA.lado) > 0.95) && !estado.borracho
       corriendo.current = corre
-      // En el agua se avanza al 60 % (HU-29)
-      const distancia = (corre ? VELOCIDAD.correr : VELOCIDAD.caminar) * dt * factorVelocidad(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y)
+      // En el agua se avanza al 60 % (HU-29); borracho, al 55 % y tambaleándose
+      const distancia = (corre ? VELOCIDAD.correr : VELOCIDAD.caminar) * dt
+        * factorVelocidad(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y) * (estado.borracho ? 0.55 : 1)
       let pasoX = dx * distancia
       let pasoZ = dz * distancia
       // Rapier corrige el desplazamiento contra los colliders de los obstáculos (HT-14); si algo
@@ -218,6 +220,7 @@ function CaminanteActivo() {
     if (farolTimer.current > 0) farolTimer.current -= dt
     const animacion = farolTimer.current > 0 ? 'levantar_farol'
       : !EXPLORADOR.enSuelo && estado.fase === 'explorando' ? 'saltar'
+      : estado.borracho && moviendose ? 'borracho'
       : inactivoFogata.current > 5 ? 'sentarse'
       : estado.zona === 'cima' && inactivoCima.current > 3 ? 'mirar'
       : moviendose ? (corriendo.current ? 'correr' : 'caminar') : 'reposo'
@@ -253,6 +256,21 @@ function CaminanteActivo() {
     g.position.set(EXPLORADOR.x, EXPLORADOR.y, EXPLORADOR.z)
     const diferencia = Math.atan2(Math.sin(EXPLORADOR.giro - g.rotation.y), Math.cos(EXPLORADOR.giro - g.rotation.y))
     g.rotation.y += estado.ajustes.reducirMovimiento ? diferencia : diferencia * Math.min(1, dt * 12)
+
+    // Balanceo de borracho (efecto del hongo, 30 s): cabeceo lateral irregular y deriva de lado
+    // sobre el clip de Mixamo "Drunk Walking"; al pasar el efecto se aplana solo. Con reducir
+    // movimiento no se balancea (el ajuste manda sobre el efecto)
+    if (estado.borracho && !estado.ajustes.reducirMovimiento) {
+      const t = state.clock.elapsedTime
+      g.rotation.z = Math.sin(t * 1.9) * 0.08 + Math.sin(t * 2.7) * 0.03
+      g.rotation.x = Math.sin(t * 1.3 + 1) * 0.05
+      const lado = Math.sin(t * 0.8) * 0.18
+      g.position.x += Math.cos(EXPLORADOR.giro) * lado
+      g.position.z -= Math.sin(EXPLORADOR.giro) * lado
+    } else {
+      g.rotation.x *= 0.8
+      g.rotation.z *= 0.8
+    }
 
     // Cada poco: qué interactivo está al alcance y en qué lugar se está (el que se descubre al llegar a pie)
     espera.current -= dt

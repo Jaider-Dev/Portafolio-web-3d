@@ -44,6 +44,9 @@ function posicionMojon(fraccion, lado) {
   return [x0 - ((z1 - z0) / largo) * APARTE_MOJON * lado, z0 + ((x1 - x0) / largo) * APARTE_MOJON * lado]
 }
 
+// El hongo comestible del claro (lugares/Hongo.jsx): se puede rodear pero no atravesar
+export const HONGO = { x: -8.4, z: 6.2 }
+
 export const OBSTACULOS = [
   // Tienda (tienda.glb: 3,6 × 5,2 m en MUNDO.tienda) y piezas del campamento
   { x: -17, z: 0, r: 1.9 }, { x: -17, z: 2.2, r: 1.7 },
@@ -51,6 +54,7 @@ export const OBSTACULOS = [
   { x: MUNDO.mochila[0], z: MUNDO.mochila[2], r: 0.45 },
   { x: MUNDO.poste[0], z: MUNDO.poste[2], r: 0.4 },
   { x: MUNDO.letrero[0], z: MUNDO.letrero[2], r: 0.5 },
+  { x: HONGO.x, z: HONGO.z, r: 0.35 },
   // Menhires de cada lugar
   ...LUGARES.map((l) => ({ x: l.menhir[0], z: l.menhir[2], r: 0.65 })),
   // Mojones de la trayectoria

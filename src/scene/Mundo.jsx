@@ -11,6 +11,7 @@ import { Faroles } from './lugares/Faroles'
 import { EtiquetasDeLugares } from './lugares/EtiquetasDeLugares'
 import { Campamento, Cima, Menhires, Puente, Sendero } from './lugares/Lugares'
 import { Mojones } from './lugares/Mojones'
+import { Hongo } from './lugares/Hongo'
 import { Runas } from './lugares/Runas'
 import { Letrero, Poste } from './lugares/Senales'
 import { Bosque } from './naturaleza/Bosque'
@@ -36,6 +37,7 @@ export function Mundo() {
       <Bosque />
       <Detalles />
       <Campamento />
+      <Hongo />
       {modo === 'explorador' && (
         <Suspense fallback={null}>
           <Fisica>

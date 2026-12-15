@@ -82,6 +82,9 @@ test('movimiento: los obstáculos frenan al explorador (tienda y troncos resuelv
   // El anillo de la fogata tiene radio 1,8 m: desde la llegada no se puede pisar el fuego
   const [xFuego, zFuego] = caminarHacia([-11, 4], [-13, 5])
   assert.ok(Math.hypot(xFuego + 13, zFuego - 5) > 1.9, `pisó la fogata en ${xFuego}, ${zFuego}`)
+  // El hongo comestible del claro también frena (se rodea, no se atraviesa)
+  const [xHongo] = caminarHacia([-5, 6.2], [-8.4, 6.2])
+  assert.ok(xHongo > -9.4 && xHongo < -7.4, `atravesó el hongo: x = ${xHongo}`)
   // Dentro de la cueva no frenan los árboles de encima de la montaña (otra capa)
   const [xCueva] = caminarHacia([0, -24], [3, -27])
   assert.ok(Math.hypot(xCueva - 3) < 1.5 || xCueva > 0, `se quedó trabado en la galería: x = ${xCueva}`)

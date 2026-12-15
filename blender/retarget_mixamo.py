@@ -26,7 +26,8 @@ os.makedirs(VISTAS, exist_ok=True)
 # de los pies (picos del pie izquierdo en 45 y 86), para que el bucle del juego no salte
 CLIPS = [
     ('Idle.fbx', 'reposo', None),
-    ('Start Walking.fbx', 'caminar', (45, 86)),
+    ('Walking.fbx', 'caminar', None),
+    ('Drunk Walking Turn.fbx', 'borracho', None),
     ('Treadmill Running.fbx', 'correr', None),
     ('Jumping.fbx', 'saltar', None),
     ('Sitting Idle.fbx', 'sentarse', None),

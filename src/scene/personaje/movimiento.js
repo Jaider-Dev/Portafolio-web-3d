@@ -16,7 +16,10 @@ import { alturaPuente, resolverObstaculos } from './colisiones.js'
 // al 60 % de velocidad) y que no atraviese tienda, árboles, menhires ni barandas (colisiones.js).
 // El salto es una caída con gravedad: en el aire puede subirse a un escalón más bajo que sus pies.
 
-export const VELOCIDAD = { caminar: 3.2, correr: 6.5 } // m/s
+// Velocidades de referencia de HU-27 (2,5 y 5 m/s), ajustadas a los clips de Mixamo medidos
+// (Walking: zancada ~1,18 m/s; Treadmill Running: ~2,5 m/s): Explorador.jsx escala cada clip
+// para que la cadencia case con estos valores y los pies no patinen
+export const VELOCIDAD = { caminar: 2.4, correr: 5.2 } // m/s
 export const PENDIENTE_MAXIMA = 1.6 // metros de subida por metro de avance (~58°): el sendero llega a 1,36; las paredes de roca (más de 5) frenan
 export const SALTO = { velocidad: 5.6, gravedad: 18 } // ~0,87 m de alto y ~0,6 s en el aire
 const NIVEL_DEL_AGUA = -0.35 // el río está a -0,3 m: el explorador queda apenas hundido, vadeando

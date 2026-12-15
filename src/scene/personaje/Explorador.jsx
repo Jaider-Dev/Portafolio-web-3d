@@ -22,6 +22,9 @@ function materialMaqueta(original) {
 
 // sinColor (17-nov): se muestra como maqueta gris, sin la textura de color pintada por zonas; conserva el
 // mapa de normales para que se lean los pliegues
+// Escala de reproducción por clip para casar pies con velocidad (ver el efecto más abajo)
+const ESCALA_ANIM = { caminar: 2.0, correr: 2.05, borracho: 1.8 }
+
 export function Explorador({ ruta = CANDIDATOS[CANDIDATO_ACTIVO].ruta, sinColor = false, animacion = 'reposo', ...props }) {
   const { scene, animations } = useGLTF(ruta)
   // Un SkinnedMesh no se puede reutilizar con <Clone>: SkeletonUtils.clone duplica también los huesos
@@ -41,15 +44,18 @@ export function Explorador({ ruta = CANDIDATOS[CANDIDATO_ACTIVO].ruta, sinColor 
   const reducir = useExperiencia((s) => s.ajustes.reducirMovimiento)
 
   useEffect(() => {
-    // Si el modelo no trae el clip pedido (el candidato 3 solo tiene "reposo"), sigue en reposo
+    // Si el modelo no trae el clip pedido, sigue en reposo
     const accion = actions[animacion] ?? actions.reposo
     if (!accion) return undefined
     // Salto, sentarse y levantar el farol son de una sola vez (quedan en su última pose); el resto, ciclos
     const deUnaVez = ['saltar', 'sentarse', 'levantar_farol'].includes(animacion)
     accion.setLoop(deUnaVez ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
     Object.assign(accion, { clampWhenFinished: deUnaVez })
-    // Con "reducir movimiento" se queda quieto en la primera pose del clip (velocidad 0)
-    accion.reset().setEffectiveTimeScale(reducir ? 0 : 1).fadeIn(0.3).play()
+    // Sincronía pies-suelo: cada clip va a la escala que casa su cadencia natural medida
+    // (Walking ~1,18 m/s, Treadmill Running ~2,5 m/s, Drunk ~0,72 m/s) con la velocidad del
+    // juego en movimiento.js, para que los pies no patinen. Con "reducir movimiento", quieto
+    const escala = ESCALA_ANIM[animacion] ?? 1
+    accion.reset().setEffectiveTimeScale(reducir ? 0 : escala).fadeIn(0.3).play()
     return () => accion.fadeOut(0.3)
   }, [actions, animacion, reducir])
 
