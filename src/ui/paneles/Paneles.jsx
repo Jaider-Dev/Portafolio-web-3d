@@ -7,7 +7,8 @@ import { PROYECTOS, PROYECTO_DESTACADO } from '../../data/proyectos'
 import { TEXTOS } from '../../data/textos'
 import { TRAYECTORIA } from '../../data/trayectoria'
 import { useIdioma } from '../../store/idioma'
-import { useExperiencia } from '../../store/useExperiencia'
+import { LUGARES } from '../../data/lugares'
+import { LUGARES_ESPECIALES, useExperiencia } from '../../store/useExperiencia'
 import { OPCIONES } from '../../utils/calidad.js'
 import { esMarcador } from '../../utils/marcadores'
 import { RUTA_CLASICA, rutaClasicaDe } from '../../utils/rutas'
@@ -138,6 +139,44 @@ function Ajustes() {
           </label>
         ))}
       </fieldset>
+      <h3>{A.atajos.titulo}</h3>
+      <ul>
+        {A.atajos.lista.map((atajo) => <li key={atajo}>{atajo}</li>)}
+      </ul>
+    </Panel>
+  )
+}
+
+// Mi bitácora (HU-33): qué lugares se han descubierto y qué se ha dejado en el camino, sin puntuación
+function Bitacora() {
+  const descubiertos = useExperiencia((s) => s.descubiertos)
+  const visitados = useExperiencia((s) => s.visitados)
+  const B = TEXTOS.bitacora
+  const lugares = [
+    ...LUGARES.map((l) => ({ id: l.id, nombre: l.nombre, seccion: l.seccion })),
+    { id: 'borde', nombre: B.bordeNombre, seccion: B.bordeSeccion },
+  ]
+  const completo = LUGARES.every((l) => descubiertos.includes(l.id))
+  const runas = visitados.filter((v) => v.startsWith('runa-')).length
+  return (
+    <Panel lugar={B.lugar} seccion={B.seccion}>
+      <p>{B.intro}</p>
+      <h3>{B.lugares} ({descubiertos.length} de {LUGARES.length + Object.keys(LUGARES_ESPECIALES).length})</h3>
+      <ul>
+        {lugares.map((lugar) => (
+          <li key={lugar.id}>
+            <span aria-hidden="true">{descubiertos.includes(lugar.id) ? '✓ ' : '· '}</span>
+            {lugar.nombre} · {lugar.seccion}
+            {!descubiertos.includes(lugar.id) && <> ({B.pendiente})</>}
+          </li>
+        ))}
+      </ul>
+      <h3>{B.otros}</h3>
+      <ul>
+        <li>{B.runas(runas, HABILIDADES.length)}</li>
+        <li>{B.interacciones(visitados.length)}</li>
+      </ul>
+      {completo && <p className="panel-estado" role="status">{B.completo}</p>}
     </Panel>
   )
 }
@@ -335,7 +374,7 @@ function Construccion() {
 
 const PANELES = {
   'sobre-mi': SobreMi, contacto: Contacto, ajustes: Ajustes, proyecto: Proyecto, habilidades: Habilidades,
-  trayectoria: Trayectoria, vision: Vision, runa: Runa, hito: Hito, construccion: Construccion,
+  trayectoria: Trayectoria, vision: Vision, runa: Runa, hito: Hito, construccion: Construccion, bitacora: Bitacora,
 }
 
 export function Paneles() {

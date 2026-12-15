@@ -227,6 +227,30 @@ test('"Salir de la cueva" viaja al sendero sin abrir su sección (UX-01, 3D-2)',
   assert.equal(estado().zona, 'sendero')
 })
 
+test('bitácora: el borde secreto cuenta como descubierto y completar los lugares avisa el cierre (HU-33)', () => {
+  en('explorando', { descubiertos: ['campamento', 'rio', 'cueva', 'sendero'] })
+  estado().descubrir('cima')
+  assert.deepEqual(estado().notificacion, { tipo: 'recorrido' })
+  estado().descubrir('borde')
+  assert.ok(estado().descubiertos.includes('borde'))
+  assert.equal(estado().notificacion.tipo, 'descubierto')
+  assert.equal(estado().notificacion.seccion, 'Secreto')
+  estado().descubrir('borde') // repetir no duplica ni reavisa
+  assert.equal(estado().descubiertos.filter((d) => d === 'borde').length, 1)
+})
+
+test('pistas del diario: la actividad se registra al viajar, descubrir y caminar (HU-34)', () => {
+  en('explorando', { ultimaActividad: 0 })
+  estado().registrarActividad()
+  assert.ok(estado().ultimaActividad >= 1_000_000_000_000, 'la actividad quedó registrada')
+  useExperiencia.setState({ ultimaActividad: 0 })
+  estado().descubrir('cueva')
+  assert.ok(estado().ultimaActividad > 0, 'descubrir también cuenta como actividad')
+  useExperiencia.setState({ ultimaActividad: 0 })
+  estado().viajar('cueva')
+  assert.ok(estado().ultimaActividad > 0, 'viajar también cuenta como actividad')
+})
+
 test('la ficha abierta por enlace ofrece "Explorar la isla" hasta cerrarla (UX-01, H3)', () => {
   en('panel', { zona: 'cueva', panel: { tipo: 'proyecto', id: 'x' }, porEnlace: true, faseTrasPanel: 'explorando' })
   estado().cerrarPanel()

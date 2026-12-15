@@ -4,7 +4,14 @@ Portafolio profesional con forma de isla flotante que se recorre. Proyecto del c
 
 - **Demo:** <https://portafolio-web-3d.vercel.app> (versión clásica en [/clasico](https://portafolio-web-3d.vercel.app/clasico)). Cada *push* a `main` se despliega en Vercel.
 - **Repositorio:** <https://github.com/Jaider-Dev/Portafolio-web-3d>
-- **Estado:** *sprint* 3, "La isla responde" (se entrega el 15-dic con el 4). Sprints 1 y 2 cerrados: isla navegable en modo panorámico, modelos de Blender, mañana y noche, sonido, idiomas, interacción unificada, runas, cueva con murales, mojones, cima y enlaces directos. El 27-nov: luz horneada en Blender (HT-13), masa rocosa modelada en Blender (HU-10), prototipo A/B de sombreado (HT-09) y correcciones de la inspección heurística (UX-01).
+- **Estado:** *sprints* 3 y 4 entregados el 15-dic-2026. Sprints 1 y 2 cerrados: isla navegable en modo panorámico, modelos de Blender, mañana y noche, sonido, idiomas, interacción unificada, runas, cueva con murales, mojones, cima y enlaces directos. El 27-nov: luz horneada en Blender (HT-13), masa rocosa modelada en Blender (HU-10), prototipo A/B de sombreado (HT-09) y correcciones de la inspección heurística (UX-01). El 15-dic: modo explorador completo (Rapier, colisiones, agua, caída secreta), animaciones del personaje, panel Mi bitácora y pistas del diario (detalle en `Documentos/Proyecto final/12` del curso).
+
+## Modo explorador y física (sprint 4)
+
+- **Rapier 2.2** (`src/scene/personaje/Fisica.jsx`) se monta **solo en modo explorador** y se descarga aparte (chunk `Fisica` de 2,26 MB): el modo panorámico no lo paga. Pone colliders de obstáculos (esferas desde `colisiones.js`, la misma lista que usa el cálculo propio), la cápsula del personaje con su controlador y sensores del cauce y del vacío. El suelo caminable sigue siendo analítico (`alturaDelTerreno`): la cueva está bajo la cima y un solo *trimesh* no puede tener dos capas.
+- **Movimientos:** WASD/flechas con la cámara, Shift corre, Espacio salta; el río se vadea al **60 %** salpicando; el puente se cruza **por el tablero** (barandas incluidas); por el **labio de la cascada baja** se cae al vacío y se reaparece en el campamento (secreto HU-30). Chocan tienda, árboles, menhires, mojones, poste/letrero y la fogata.
+- **Animación (HU-31):** el candidato 3 estrenó clips `caminar`, `correr` y `saltar` sintetizados en Blender (`blender/animaciones_candidato3.py`; vistas en `docs/capturas/sprint4-*.png`) y enciende un farol solo dentro de la cueva.
+- **Bitácora y pistas (HU-33/HU-34):** el HUD tiene botón «Bitácora» con el progreso (lugares, runas, objetos) y, tras 20 s sin actividad, el diario sugiere el siguiente lugar por descubrir.
 
 ## Instalación y ejecución
 
@@ -18,7 +25,7 @@ npm run dev
 | Script | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo en <http://localhost:5173> |
-| `npm run build` | Compila para producción en `dist/` |
+| `npm run build` | Compila para producción en `dist/` (en Windows con memoria justa: `$env:RAYON_NUM_THREADS='2'` antes) |
 | `npm run preview` | Sirve `dist/` para probarlo en local |
 | `npm run lint` | Oxlint |
 | `npm test` | Máquina de estados y coordenadas contra `02 · Mapa` §5 |
@@ -98,6 +105,8 @@ Peso que descarga la isla: **455 KB con gzip** (0,19 s a 20 Mbps, sin contar el 
 
 **Falta medir** los FPS en el portátil de referencia y en un móvil real. El panel de rendimiento marcó hasta 60 FPS en la vista de pruebas, pero esa vista no es un equipo de referencia.
 
+Nota de *build* local (15-dic): con Rapier en el grafo, el `vite build` de Windows puede quedarse sin memoria en esta máquina; limitar los hilos de Rolldown lo resolvió (`$env:RAYON_NUM_THREADS='2'`). En Vercel (Linux) el *build* no lo necesita.
+
 ## Luz horneada (HT-13)
 
 Las sombras y la oclusión de todo lo que no se mueve se calculan una vez en Blender y viajan en una textura: `public/textures/isla-horneado.webp` (2048 px, 190 KB). Cada canal guarda un dato:
@@ -136,7 +145,7 @@ El horneado no añade *draw calls* ni triángulos: es una textura más (190 KB) 
 - **Modelos:** todos salen de Blender (`blender/*.py`: el script es la receta y el `.blend` queda para seguir a mano). La tienda y el puente son propios; árboles, pasto, hongos, rocas y la fogata vienen de paquetes CC-BY de Sketchfab (CREDITS.md), separados en tres kits con `blender/kit_naturaleza.py -- arboles|detalles|rocas|fogata` (un `.blend` por kit en `blender/naturaleza/`).
 - **Naturaleza** (`src/scene/naturaleza/`): `Bosque` reparte los árboles por zonas (coníferas en la colina, copas anchas solo donde hay espacio) y `Detalles` siembra pasto, hongos y pedregales con semilla fija (sin pedregales entre el campamento y el puente). `ubicacion.js` decide dónde se puede sembrar (fuera del sendero, del agua, de los lugares y de las pendientes; probado en `ubicacion.test.js`). Cada pieza distinta es una sola `InstancedMesh`; la densidad baja con la calidad.
 - **Fogata según la hora:** de día está apagada (sin llamas, brasas, humo, luz ni sonido) y se enciende al caer la noche, con la misma transición que el resto del ambiente (`transicionHora`).
-- **Personaje** (`src/scene/personaje/Explorador.jsx`): GLB con esqueleto y tres clips (`reposo`, `caminar`, `correr`) que se reproducen con `useAnimations`; `SkeletonUtils.clone` para poder clonarlo. Se prepara con `blender/preparar_personaje.py` (unos 2,5 min): retopología a quads con QuadriFlow (a escala ×100, porque rechaza aristas muy cortas), color por zonas y horneado, pesos por distancia a los huesos (los de calor de Blender fallan con este modelo). En el modo panorámico espera junto a la fogata.
+- **Personaje** (`src/scene/personaje/Explorador.jsx`): GLB con esqueleto y clips (`reposo`, `caminar`, `correr`) que se reproducen con `useAnimations`; `SkeletonUtils.clone` para poder clonarlo. Se prepara con `blender/preparar_personaje.py` (unos 2,5 min): retopología a quads con QuadriFlow (a escala ×100, porque rechaza aristas muy cortas), color por zonas y horneado, pesos por distancia a los huesos (los de calor de Blender fallan con este modelo). En el modo panorámico espera junto a la fogata. El candidato 3 en uso sumó `caminar`/`correr`/`saltar` sintetizados sobre su rig (`blender/animaciones_candidato3.py`, 15-dic) porque copiar los clips del candidato 1 no sirve (otra orientación de huesos).
 - **Sonido sintetizado** (`src/scene/sonido/`): ruido filtrado y chasquidos generados con Web Audio, posicionales con `THREE.PositionalAudio`; silencio hasta pulsar el botón del HUD (HU-18).
 - **Idiomas** (español e inglés, D16): `src/i18n/en.js` traduce textos y datos; `i18n/aplicar.js` los reescribe en su sitio (las referencias guardadas siguen valiendo) y `store/idioma.js` guarda la elección o toma la del navegador. El cambio está en la intro, en Ajustes y en la cabecera clásica; al cambiar se vuelve a montar la interfaz HTML, no el canvas.
 - **Música de fondo** (17-nov): `public/audio/musica.mp3` en bucle, igual de día y de noche, por debajo del ambiente. Entra al mismo grafo de Web Audio (`THREE.Audio` con un `<audio>` en *streaming*), así que el botón de sonido la silencia junto con todo lo demás.

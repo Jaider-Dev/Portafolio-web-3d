@@ -2,6 +2,7 @@
 export const TEXTOS = {
   titulo: 'Bitácora',
   carga: {
+    progresoTitulo: 'Progreso de carga',
     progreso: (porcentaje) => `Trazando el mapa de la isla… ${porcentaje} %`,
     // Al llegar al 100 % aún se compilan los shaders (UX-01, H1): que no parezca colgado
     preparando: 'Preparando la isla…',
@@ -35,6 +36,9 @@ export const TEXTOS = {
     abrirSobreMi: (nombre, rol) => `${nombre}, ${rol}. Abrir Sobre mí`,
     region: 'Accesos de la isla',
     salirCueva: 'Salir de la cueva',
+    bitacora: 'Bitácora',
+    bitacoraCorto: 'Diario',
+    bitacoraAccesible: 'Abrir mi bitácora (lugares descubiertos y progreso)',
   },
   // Modo explorador básico (19-nov): caminar con el personaje
   explorador: {
@@ -42,6 +46,7 @@ export const TEXTOS = {
     caminarCorto: 'Caminar',
     accesible: 'Caminar con el explorador',
     usar: (etiqueta) => `E · ${etiqueta}`,
+    usarAccesible: (etiqueta) => `Pulsa E para usar: ${etiqueta}`,
     usarTactil: (etiqueta) => `Usar: ${etiqueta}`,
     joystick: 'Joystick para caminar',
     saltar: 'Saltar',
@@ -125,7 +130,31 @@ export const TEXTOS = {
       baja: { titulo: 'Baja', detalle: 'Sin sombras: para equipos modestos y móviles' },
     },
     ahora: (nivel) => `Ahora mismo: ${nivel}`,
+    atajos: {
+      titulo: 'Atajos de teclado',
+      lista: [
+        'M — Viajar a un lugar',
+        'C — Caminar con el explorador',
+        'W A S D o flechas — Moverse · Shift — Correr',
+        'Espacio — Saltar · E — Usar lo que está cerca',
+        'Tab y Enter — Recorrer los botones y paneles',
+      ],
+    },
     cerezo: 'Cerezos en flor', // botón secreto (solo una flor): su nombre accesible
+  },
+  // Progreso del recorrido (HU-33): los lugares descubiertos, sin presión ni puntuación
+  bitacora: {
+    lugar: 'Diario del explorador',
+    seccion: 'Mi bitácora',
+    intro: 'Esto es lo que llevas explorado. Sin prisa: la isla no pone notas.',
+    lugares: 'Lugares descubiertos',
+    pendiente: 'por descubrir',
+    otros: 'En el camino has dejado',
+    runas: (n, total) => `${n} de ${total} runas activadas en el vado`,
+    interacciones: (n) => `${n} objetos revisados de cerca`,
+    completo: 'Recorrido completo: ya conoces toda la isla. Gracias por venir hasta la cima… y por caer con estilo.',
+    bordeNombre: 'Borde de la cascada baja',
+    bordeSeccion: 'Secreto',
   },
   // El botón de idioma se rotula en el idioma al que lleva: quien no lee español entiende "EN"
   idioma: {
@@ -185,6 +214,9 @@ export const TEXTOS = {
     cerezo: 'Los cerezos florecieron 🌸',
     cerezoFin: 'Los cerezos vuelven a ser verdes',
     mirador: 'Toda la isla desde el mirador. Arrastra para volver a mover la cámara.',
+    recorrido: 'Recorrido completo: ya conoces toda la isla',
+    pista: (nombre, seccion) => `Pista del diario: prueba yendo a ${nombre} · ${seccion}`,
+    caida: 'Te deslizaste por la cascada baja… y apareciste junto a la fogata, seco y sonriendo.',
     explorador: 'Camina con WASD o las flechas, corre con Shift, salta con Espacio y usa lo cercano con E. Arrastra para girar la cámara.',
     exploradorTactil: 'Camina con el joystick (hasta el borde para correr) y salta con el botón. Arrastra para girar la cámara.',
   },

@@ -1,16 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useExperiencia } from '../../store/useExperiencia'
+import { MUNDO } from '../../data/mundo'
+import { PALETA } from '../paleta'
 import { activarInteractivo, masCercano } from '../interaccion/registro'
 import { Explorador } from './Explorador'
 import { CANDIDATO_ACTIVO, CANDIDATOS } from './candidatos'
-import { ENTRADA, EXPLORADOR, VELOCIDAD, enLaCueva, llegadaDe, lugarCercano, pasoVertical, siguientePaso, sueloEn } from './movimiento'
+import { FisicaContexto, SENSORES_RAPIER } from './fisicaContexto'
+import {
+  ENTRADA, EXPLORADOR, UMBRAL_CAIDA, VELOCIDAD, enElAgua, enLaCueva, factorVelocidad, llegadaDe, lugarCercano,
+  pasoVertical, siguientePaso, sueloEn,
+} from './movimiento'
 
-// Modo explorador básico (19-nov, adelanto de HU-27 y HU-28): WASD o flechas para caminar en la
-// dirección en la que mira la cámara, Shift para correr, Espacio para saltar y E para usar lo que está
-// al alcance. En pantallas táctiles, el joystick y el botón de salto (ui/Joystick.jsx) escriben en
-// ENTRADA. Sin motor de física (ver movimiento.js). Se entra a la cueva caminando por su boca
+// Modo explorador (HU-27…HU-31, sprint 4): WASD o flechas para caminar en la dirección en la que
+// mira la cámara, Shift para correr, Espacio para saltar y E para usar lo que está al alcance.
+// En pantallas táctiles, el joystick y el botón de salto (ui/Joystick.jsx) escriben en ENTRADA.
+// El desplazamiento lo decide movimiento.js (terreno, agua, obstáculos, trampas) y el controlador
+// de personaje de Rapier lo corrige contra los colliders (Fisica.jsx, HT-14); si Rapier falla,
+// queda el cálculo propio. Se entra a la cueva caminando por su boca, se vadea el río al 60 %
+// salpicando (HU-29) y por el labio de la cascada baja se cae al vacío y se reaparece (HU-30)
 const TECLAS = {
   adelante: ['KeyW', 'ArrowUp'],
   atras: ['KeyS', 'ArrowDown'],
@@ -30,13 +39,37 @@ export function Caminante() {
 
 function CaminanteActivo() {
   const grupo = useRef()
+  const salpicadura = useRef()
   const pulsadas = useRef(new Set())
   const saltar = useRef(false) // salto pedido con Espacio, se atiende en el siguiente fotograma
   const espera = useRef(0)
-  const [paso, setPaso] = useState('reposo') // 'reposo' | 'caminar' | 'correr'
+  const corriendo = useRef(false)
+  const cicloSalpicadura = useRef(0)
+  const relevoActividad = useRef(0)
+  const [paso, setPaso] = useState('reposo') // 'reposo' | 'caminar' | 'correr' | 'saltar' (HU-31)
+  const zona = useExperiencia((s) => s.zona)
+  const fisica = useContext(FisicaContexto) // mundo de Rapier (Fisica.jsx); null si no está montado
+  const controladorRapier = useRef(null)
+  const rapierFallido = useRef(false)
   const camara = useThree((s) => s.camera)
   const adelante = useRef(new THREE.Vector3())
   const { ruta, sinColor, nombre } = CANDIDATOS[CANDIDATO_ACTIVO]
+
+  // Controlador de personaje de Rapier contra la cápsula del explorador (HT-14)
+  useEffect(() => {
+    if (!fisica?.world || controladorRapier.current) return undefined
+    try {
+      const controlador = fisica.world.createCharacterController(0.02)
+      controlador.enableAutostep(0.5, 0.2, false)
+      controlador.setMaxSlopeClimbAngle(1.05)
+      controlador.setMinSlopeSlideAngle(1.25)
+      controladorRapier.current = controlador
+      return () => { try { controlador.free() } catch { /* el mundo ya se desmontó */ } }
+    } catch {
+      rapierFallido.current = true
+      return undefined
+    }
+  }, [fisica])
 
   useEffect(() => {
     const pulsa = (e) => {
@@ -104,15 +137,39 @@ function CaminanteActivo() {
       const dz = (fz * haciaAdelante + fx * haciaElLado) * escala
       // Con el joystick se corre al llevarlo hasta el borde
       const corre = tiene('correr') || Math.hypot(ENTRADA.adelante, ENTRADA.lado) > 0.95
-      const distancia = (corre ? VELOCIDAD.correr : VELOCIDAD.caminar) * dt
-      const [x, z] = siguientePaso(EXPLORADOR.x, EXPLORADOR.z, dx * distancia, dz * distancia, EXPLORADOR.y)
+      corriendo.current = corre
+      // En el agua se avanza al 60 % (HU-29)
+      const distancia = (corre ? VELOCIDAD.correr : VELOCIDAD.caminar) * dt * factorVelocidad(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y)
+      let pasoX = dx * distancia
+      let pasoZ = dz * distancia
+      // Rapier corrige el desplazamiento contra los colliders de los obstáculos (HT-14); si algo
+      // falla, se sigue con el cálculo propio de movimiento.js, que ya resuelve los mismos círculos
+      if (controladorRapier.current && !rapierFallido.current && fisica?.cuerpo.current) {
+        try {
+          fisica.cuerpo.current.setTranslation({ x: EXPLORADOR.x, y: EXPLORADOR.y + 0.95, z: EXPLORADOR.z }, true)
+          const capsula = fisica.capsula.current?.current ?? fisica.capsula.current
+          if (capsula) {
+            controladorRapier.current.computeColliderMovement(capsula, { x: pasoX, y: 0, z: pasoZ })
+            const corregido = controladorRapier.current.correctedMovement()
+            pasoX = corregido.x
+            pasoZ = corregido.z
+          }
+        } catch {
+          rapierFallido.current = true
+        }
+      }
+      const [x, z] = siguientePaso(EXPLORADOR.x, EXPLORADOR.z, pasoX, pasoZ, EXPLORADOR.y)
       EXPLORADOR.giro = Math.atan2(dx, dz)
       EXPLORADOR.x = x
       EXPLORADOR.z = z
-      const siguiente = corre ? 'correr' : 'caminar'
-      if (paso !== siguiente) setPaso(siguiente)
-    } else if (paso !== 'reposo') {
-      setPaso('reposo')
+      // La actividad alimenta las pistas por inactividad del diario (HU-34), sin saturar el store
+      relevoActividad.current += dt
+      if (relevoActividad.current > 1) {
+        relevoActividad.current = 0
+        estado.registrarActividad()
+      }
+    } else {
+      corriendo.current = false
     }
 
     // Salto y gravedad (también parado): el suelo depende de la altura de los pies (cima sobre la cueva)
@@ -120,6 +177,42 @@ function CaminanteActivo() {
     saltar.current = false
     ENTRADA.saltar = false
     pasoVertical(EXPLORADOR, sueloEn(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y), dt, pideSalto)
+
+    // Caída al vacío por el labio de la cascada baja (HU-30): fundido y reaparición junto a la
+    // fogata, con el comentario del diario; el borde queda descubierto como lugar secreto
+    if (EXPLORADOR.y < UMBRAL_CAIDA || SENSORES_RAPIER.caida) {
+      SENSORES_RAPIER.caida = false
+      const llegada = llegadaDe('campamento')
+      if (llegada) {
+        Object.assign(EXPLORADOR, llegada)
+        EXPLORADOR.giro = Math.atan2(MUNDO.fogata[0] - llegada.x, MUNDO.fogata[2] - llegada.z)
+        estado.entrarZona('campamento')
+        estado.descubrir('borde')
+        estado.notificar({ tipo: 'caida' })
+        estado.registrarActividad()
+      }
+    }
+
+    // Animación con significado (HU-31): en el aire, la del salto; caminando/corriendo, su ciclo
+    const animacion = !EXPLORADOR.enSuelo && estado.fase === 'explorando'
+      ? 'saltar'
+      : moviendose ? (corriendo.current ? 'correr' : 'caminar') : 'reposo'
+    if (paso !== animacion) setPaso(animacion)
+
+    // Salpicadura al vadear (HU-29): un anillo que crece y se disipa a cada paso, sobre la superficie
+    if (salpicadura.current) {
+      const anillo = salpicadura.current
+      if (enElAgua(EXPLORADOR.x, EXPLORADOR.z, EXPLORADOR.y) && moviendose) {
+        anillo.visible = true
+        cicloSalpicadura.current = (cicloSalpicadura.current + dt / 0.45) % 1
+        const t = cicloSalpicadura.current
+        anillo.scale.setScalar(0.6 + t * 1.6)
+        anillo.position.set(EXPLORADOR.x, EXPLORADOR.y + 0.4, EXPLORADOR.z)
+        anillo.material.opacity = 0.75 * (1 - t)
+      } else {
+        anillo.visible = false
+      }
+    }
 
     // Dentro o fuera de la cueva según el suelo que pisa: la cámara cambia a la de la galería
     if (estado.fase === 'explorando') {
@@ -150,10 +243,19 @@ function CaminanteActivo() {
     }
   })
 
-  // Sin animación de caminar todavía (el candidato 3 solo trae "reposo"): si el modelo la tiene, se usa
+  // Clips del candidato 3 desde el 15-dic (HU-31): reposo, caminar, correr y saltar, sintetizados
+  // en blender/animaciones_candidato3.py. El farol se enciende solo dentro de la cueva (una luz más
+  // del límite de la galería) y la salpicadura marca cada paso en el agua (HU-29)
   return (
-    <group ref={grupo} name="explorador-caminante">
-      <Explorador ruta={ruta} sinColor={sinColor} name={nombre} animacion={paso} />
-    </group>
+    <>
+      <group ref={grupo} name="explorador-caminante">
+        <Explorador ruta={ruta} sinColor={sinColor} name={nombre} animacion={paso} />
+        <pointLight position={[0.35, 1.35, 0.3]} intensity={zona === 'cueva' ? 7 : 0} distance={9} decay={2} color={PALETA.fuego} />
+      </group>
+      <mesh ref={salpicadura} rotation-x={-Math.PI / 2} visible={false}>
+        <ringGeometry args={[0.3, 0.42, 24]} />
+        <meshBasicMaterial color={PALETA.espuma} transparent opacity={0} depthWrite={false} />
+      </mesh>
+    </>
   )
 }

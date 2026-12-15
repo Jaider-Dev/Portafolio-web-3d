@@ -1,20 +1,29 @@
-import { CONTORNO, alturaDelTerreno, dentroDeLaIsla } from '../isla/terreno.js'
+import {
+  CONTORNO, ESTANQUE, MARGEN_ORILLA, alturaDelTerreno, dentroDeLaIsla, distanciaAlCauce, medioAnchoDelRio,
+} from '../isla/terreno.js'
 import { ANTESALA, GALERIA, PUERTA } from '../lugares/galeria.js'
 import { LUGARES } from '../../data/lugares.js'
 import { MUNDO } from '../../data/mundo.js'
+import { alturaPuente, resolverObstaculos } from './colisiones.js'
 
-// Modo explorador básico (adelanto del sprint 4, 19-nov): el explorador camina sobre el terreno sin
-// motor de física. La altura del suelo sale de alturaDelTerreno (la misma función que da forma a la
-// isla) o, dentro de la cueva, de su suelo llano. Se comprueba que no salga de la isla, que no trepe
-// pendientes muy fuertes y que no se hunda en el agua (vadea el río). El salto es una caída con
-// gravedad: en el aire puede subirse a un escalón más bajo que sus pies. Árboles, rocas y la tienda
-// todavía no chocan: eso llega con Rapier (HT-14).
+// Modo explorador (HT-14 + HU-27…HU-30, sprint 4): el explorador camina sobre la superficie
+// analítica del terreno (alturaDelTerreno, o el suelo llano de la cueva, o el tablero del puente).
+// Rapier (Fisica.jsx) aporta los colliders de los obstáculos y los sensores dentro de ese mismo
+// mundo; esta función sigue siendo la que decide dónde se puede pisar, porque el terreno tiene
+// dos capas (la cima sobre la galería) y un único trimesh no puede representarlas a la vez.
+// Se comprueba que no salga de la isla —salvo el labio de la cascada baja, por donde se cae al
+// vacío (HU-30)—, que no trepe pendientes muy fuertes, que no se hunda en el agua (vadea el río
+// al 60 % de velocidad) y que no atraviese tienda, árboles, menhires ni barandas (colisiones.js).
+// El salto es una caída con gravedad: en el aire puede subirse a un escalón más bajo que sus pies.
 
 export const VELOCIDAD = { caminar: 3.2, correr: 6.5 } // m/s
 export const PENDIENTE_MAXIMA = 1.6 // metros de subida por metro de avance (~58°): el sendero llega a 1,36; las paredes de roca (más de 5) frenan
 export const SALTO = { velocidad: 5.6, gravedad: 18 } // ~0,87 m de alto y ~0,6 s en el aire
 const NIVEL_DEL_AGUA = -0.35 // el río está a -0,3 m: el explorador queda apenas hundido, vadeando
-const MARGEN = 0.94 // fracción del contorno: no se acerca al borde del acantilado
+const MARGEN = 0.94 // fracción del contorno: no se acerca al borde del acantilado…
+export const LABIO_CASCADA_BAJA = [MUNDO.cascadaBaja[0], MUNDO.cascadaBaja[2]] // …salvo aquí: el único hueco del borde (HU-30)
+export const SUELO_VACIO = -30 // bajo el contorno no hay isla: el explorador cae (red de seguridad a -10 m)
+export const UMBRAL_CAIDA = -10
 const PEGADO = 0.3 // metros: más cerca del suelo que esto, al bajar, se pega a él (no "vuela" en las cuestas)
 export const ALTURA_DE_LOS_OJOS = 1.1 // a qué altura sobre los pies mira la cámara
 
@@ -39,8 +48,25 @@ export function enLaCueva(x, z, y = 0) {
 
 export function sueloEn(x, z, y = 0) {
   if (enLaCueva(x, z, y)) return 0
+  const puente = alturaPuente(x, z)
+  if (puente !== null) return puente
+  if (!dentroDeLaIsla(x, z)) return SUELO_VACIO
   return Math.max(alturaDelTerreno(x, z), NIVEL_DEL_AGUA)
 }
+
+// ¿Está pisando agua (río, poza o estanque de la cima)? El explorador camina por el lecho, 0,4 m
+// bajo la superficie, y avanza más lento (HU-29: sensor del cauce × 0,6 en 06 §9.2)
+export function enElAgua(x, z, y = sueloEn(x, z)) {
+  const lecho = alturaDelTerreno(x, z)
+  if (Math.abs(y - lecho) > 0.8) return false
+  if (distanciaAlCauce(x, z) < medioAnchoDelRio(z) + MARGEN_ORILLA && lecho < -0.5) return true
+  const [px, , pz] = MUNDO.poza.centro
+  if (Math.hypot(x - px, z - pz) < MUNDO.poza.radio && lecho < -0.5) return true
+  return Math.hypot(x - ESTANQUE.centro[0], z - ESTANQUE.centro[2]) < ESTANQUE.radio
+}
+
+export const FACTOR_EN_AGUA = 0.6
+export const factorVelocidad = (x, z, y) => (enElAgua(x, z, y) ? FACTOR_EN_AGUA : 1)
 
 // Estado compartido del explorador: lo mueve Caminante.jsx y lo lee la cámara (sin pasar por React)
 export const EXPLORADOR = { x: MUNDO.explorador[0], z: MUNDO.explorador[1], y: 0, giro: 0, vy: 0, enSuelo: true }
@@ -49,21 +75,31 @@ EXPLORADOR.giro = Math.atan2(MUNDO.fogata[0] - EXPLORADOR.x, MUNDO.fogata[2] - E
 
 const dentro = (x, z) => dentroDeLaIsla(x / MARGEN, CONTORNO.centroZ + (z - CONTORNO.centroZ) / MARGEN)
 
+// El muro del borde está a MARGEN del contorno en todo el perímetro, salvo el labio de la cascada
+// baja (HU-30): allí el hueco deja llegar al borde verdadero; un paso más y el suelo es el vacío
+const enElLabio = (x, z) => Math.hypot(x - LABIO_CASCADA_BAJA[0], z - LABIO_CASCADA_BAJA[1]) < 3.6
+const puedeEstar = (x, z) => dentro(x, z) || enElLabio(x, z)
+
 // Se puede ir a (x1, z1) si está en la isla y su suelo no queda más alto que los pies más lo que se
 // sube en ese tramo. Al caminar, los pies están en el suelo: es el límite de pendiente. En el aire, los
-// pies están más altos: así un salto sube a una roca o a un escalón
+// pies están más altos: así un salto sube a una roca o a un escalón. Hacia el vacío no hay suelo
+// que trepar: el paso se permite y la caída la resuelve pasoVertical (y detecta Caminante)
 const sePuede = (x0, z0, y, x1, z1) => {
-  if (!dentro(x1, z1)) return false
-  return sueloEn(x1, z1, y) - y <= PENDIENTE_MAXIMA * Math.hypot(x1 - x0, z1 - z0)
+  if (!puedeEstar(x1, z1)) return false
+  const suelo = sueloEn(x1, z1, y)
+  if (suelo === SUELO_VACIO) return true
+  return suelo - y <= PENDIENTE_MAXIMA * Math.hypot(x1 - x0, z1 - z0)
 }
 
 // Siguiente posición al intentar desplazarse (dx, dz) con los pies a la altura `y`. Si el paso completo
-// no se puede, prueba cada eje por separado: así el explorador se desliza junto a una pared
+// no se puede, prueba cada eje por separado: así el explorador se desliza junto a una pared. El destino
+// se empuja fuera de los obstáculos (colisiones.js) antes de aceptar el paso
 export function siguientePaso(x, z, dx, dz, y = sueloEn(x, z)) {
-  if (sePuede(x, z, y, x + dx, z + dz)) return [x + dx, z + dz]
-  if (dx && sePuede(x, z, y, x + dx, z)) return [x + dx, z]
-  if (dz && sePuede(x, z, y, x, z + dz)) return [x, z + dz]
-  return [x, z]
+  const intentar = (x1, z1) => {
+    const [rx, rz] = resolverObstaculos(x1, z1, y)
+    return sePuede(x, z, y, rx, rz) ? [rx, rz] : null
+  }
+  return intentar(x + dx, z + dz) ?? (dx ? intentar(x + dx, z) : null) ?? (dz ? intentar(x, z + dz) : null) ?? [x, z]
 }
 
 // Movimiento vertical de un fotograma: salto, gravedad y apoyo en el suelo. Modifica `e` (y, vy, enSuelo)

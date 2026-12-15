@@ -11,7 +11,7 @@ La tienda y el puente se modelan en **Blender 5.2** con scripts de Python (`blen
 | `models/tienda.glb` | 752 | 57,6 KB | ≤ 5.000 | Propio · Blender (`blender/tienda.py`) |
 | `models/puente.glb` | 1.420 | 101,8 KB | ≤ 5.000 | Propio · Blender (`blender/puente.py`) |
 | `models/personaje.glb` | 13.764 (6.882 quads) | 1.066 KB (2 texturas WebP de 1K) | ≤ 15.000 | Propio · Blender: quads, color por zonas con la paleta, esqueleto de 22 huesos y animaciones (reposo, caminar, correr) |
-| `models/personaje-3.glb` | 654 (217 quads de 437 caras) | 124 KB (1 textura WebP) | ≤ 15.000 | Propio · Blender: colores de la paleta, cabello largo, quads, 1,5 m; esqueleto de 22 huesos con nombres de Mixamo, pose T y animación "reposo". Para Mixamo: `blender/personaje-3-mixamo.fbx` |
+| `models/personaje-3.glb` | 654 (217 quads de 437 caras) | 170 KB (1 textura WebP) | ≤ 15.000 | Propio · Blender: colores de la paleta, cabello largo, quads, 1,5 m; esqueleto de 22 huesos con nombres de Mixamo, pose T y animaciones "reposo", "caminar", "correr" y "saltar" sintetizadas sobre el rig (`blender/animaciones_candidato3.py`, 15-dic-2026). Para Mixamo: `blender/personaje-3-mixamo.fbx` |
 
 ### De Sketchfab (CC-BY 4.0)
 
@@ -40,7 +40,7 @@ El ambiente sonoro (viento, fogata, río, cascadas y grillos) **se sintetiza en 
 
 | Archivo | Duración | Peso | Origen |
 |---|---|---|---|
-| `audio/musica.mp3` | 2 min 22 s, en bucle | 2,2 MB (MP3 de 128 kbps) | Música de flauta aportada por el autor (17-nov-2026). Por el nombre del archivo original (`leberch-flute-587281.mp3`) viene de **Pixabay**, del usuario *leberch* (pista 587281): la Licencia de contenido de Pixabay permite usarla sin atribución obligatoria. **Pendiente de confirmar en su página.** Recomprimida desde 256 kbps con `blender/musica.py` (el original está en `blender/fuente/`) |
+| `audio/musica.mp3` | 2 min 22 s, en bucle | 2,2 MB (MP3 de 128 kbps) | Música de flauta aportada por el autor (17-nov-2026). Por el nombre del archivo original (`leberch-flute-587281.mp3`) viene de **Pixabay**, del usuario *leberch* (pista 587281, «Flute»): la Licencia de contenido de Pixabay permite usarla gratis, modificarla y sin atribución obligatoria. **Confirmado en su página el 15-dic-2026** (PL-06): <https://pixabay.com/music/scotland-flute-587281/>. Recomprimida desde 256 kbps con `blender/musica.py` (el original está en `blender/fuente/`) |
 
 ## Fuentes (provisionales hasta PL-04)
 

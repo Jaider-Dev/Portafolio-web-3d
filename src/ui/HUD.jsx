@@ -71,7 +71,7 @@ export function HUD() {
       {modo === 'explorador' && fase === 'explorando' && <><Joystick /><BotonSalto /></>}
       {cercano && fase === 'explorando' && (
         // Lo que se puede usar con E; en pantallas táctiles, el mismo botón lo activa
-        <button type="button" className="boton hud-usar" onClick={() => activarInteractivo(cercano)}>
+        <button type="button" className="boton hud-usar" aria-label={TEXTOS.explorador.usarAccesible(etiquetaDe(cercano))} onClick={() => activarInteractivo(cercano)}>
           <span className="solo-teclado">{TEXTOS.explorador.usar(etiquetaDe(cercano))}</span>
           <span className="solo-tactil">{TEXTOS.explorador.usarTactil(etiquetaDe(cercano))}</span>
         </button>
@@ -89,6 +89,10 @@ export function HUD() {
           <span className="solo-estrecho">{TEXTOS.hud.viajarCorto}</span>
         </button>
         <button type="button" className="boton" onClick={() => abrirPanel({ tipo: 'contacto' })}>{TEXTOS.hud.contacto}</button>
+        <button type="button" className="boton" aria-label={TEXTOS.hud.bitacoraAccesible} onClick={() => abrirPanel({ tipo: 'bitacora' })}>
+          <span className="solo-ancho">{TEXTOS.hud.bitacora}</span>
+          <span className="solo-estrecho">{TEXTOS.hud.bitacoraCorto}</span>
+        </button>
         <button type="button" className="boton hud-caminar" aria-pressed={modo === 'explorador'} aria-label={TEXTOS.explorador.accesible} onClick={alternarModo}>
           <span className="solo-ancho">{TEXTOS.explorador.caminar}</span>
           <span className="solo-estrecho">{TEXTOS.explorador.caminarCorto}</span>

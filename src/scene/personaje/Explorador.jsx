@@ -7,8 +7,9 @@ import { PALETA } from '../paleta'
 import { CANDIDATO_ACTIVO, CANDIDATOS } from './candidatos'
 
 // El explorador (personaje de HU-27/HU-31). Modelo preparado en Blender con blender/preparar_personaje.py:
-// malla de quads, color y relieve horneados en dos texturas de 1K, esqueleto y tres clips en bucle:
-// "reposo", "caminar" y "correr" (sesión 5: useAnimations). Mira hacia +Z.
+// malla de quads, color y relieve horneados en dos texturas de 1K, esqueleto y clips en bucle:
+// "reposo", "caminar" y "correr" (sesión 5: useAnimations); el candidato 3 sumó "caminar", "correr" y
+// "saltar" sintetizados (blender/animaciones_candidato3.py, 15-dic). Mira hacia +Z.
 // En el modo panorámico espera en el campamento; en el modo explorador lo mueve Caminante.jsx.
 function materialMaqueta(original) {
   return new THREE.MeshStandardMaterial({
@@ -43,6 +44,9 @@ export function Explorador({ ruta = CANDIDATOS[CANDIDATO_ACTIVO].ruta, sinColor 
     // Si el modelo no trae el clip pedido (el candidato 3 solo tiene "reposo"), sigue en reposo
     const accion = actions[animacion] ?? actions.reposo
     if (!accion) return undefined
+    // El salto es de una sola vez por despegue (dura como el vuelo); el resto son ciclos en bucle
+    accion.setLoop(animacion === 'saltar' ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
+    Object.assign(accion, { clampWhenFinished: animacion === 'saltar' })
     // Con "reducir movimiento" se queda quieto en la primera pose del clip (velocidad 0)
     accion.reset().setEffectiveTimeScale(reducir ? 0 : 1).fadeIn(0.3).play()
     return () => accion.fadeOut(0.3)

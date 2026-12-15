@@ -42,6 +42,11 @@ const TOTAL_RUNAS = HABILIDADES.length
 // trayectoria y la cima la visión. El campamento tiene "Sobre mí" en el HUD y la cueva, sus murales
 export const PANEL_DE_LUGAR = { rio: 'habilidades', sendero: 'trayectoria', cima: 'vision' }
 
+// Lugares que no son destino de viaje pero cuentan para el progreso (HU-33: los 6 con contenido).
+// 'borde' es el labio de la cascada baja, secreto de HU-30: se descubre cayendo
+export const LUGARES_ESPECIALES = { borde: { nombre: 'Borde de la cascada baja', seccion: 'Secreto' } }
+export const TOTAL_LUGARES = Object.keys(LUGARES_POR_ID).length + Object.keys(LUGARES_ESPECIALES).length
+
 export const useExperiencia = create((set, get) => ({
   fase: 'cargando', // 'cargando' | 'intro' | 'vuelo' | 'explorando' | 'panel' | 'viajando' | 'fallback'
   faseTrasPanel: 'explorando',
@@ -58,6 +63,7 @@ export const useExperiencia = create((set, get) => ({
   // Objetos interactivos ya abiertos (HT-11): muestran una marca sutil de visitado. Las runas del vado
   // se guardan como 'runa-<id>' y al activar las cinco se avisa "Habilidades completas" (HU-20)
   visitados: guardado.visitados ?? [],
+  ultimaActividad: Date.now(), // última acción del visitante: de aquí salen las pistas del diario (HU-34)
   porEnlace: false, // se llegó con /proyecto/<id>: la ficha ofrece "Explorar la isla" (HU-26)
   vistaMirador: false, // la cámara está en la vista panorámica del mirador de la cima (HU-25)
   // cerezo: modo secreto de Ajustes (27-nov, pedido del autor): las copas de los árboles en flor
@@ -74,7 +80,9 @@ export const useExperiencia = create((set, get) => ({
   comenzar: () => {
     if (get().fase === 'intro') set({ fase: 'vuelo', destino: 'campamento' })
   },
+  registrarActividad: () => set({ ultimaActividad: Date.now() }),
   abrirPanel: (panel) => {
+    get().registrarActividad()
     const { fase } = get()
     if (enMovimiento(fase)) return set({ panel, menuViaje: false }) // el viaje sigue y al llegar queda abierto
     if (fase === 'intro' || fase === 'explorando') return set({ panel, menuViaje: false, fase: 'panel', faseTrasPanel: fase })
@@ -90,6 +98,7 @@ export const useExperiencia = create((set, get) => ({
   // la ficha de un proyecto (HU-22, HU-26)
   viajar: (destino, panel) => {
     if (!LUGARES_POR_ID[destino]) return
+    get().registrarActividad()
     if (!puedePasar(get().fase, 'viajando')) return
     const seccion = PANEL_DE_LUGAR[destino]
     // El panel de la sección viaja abierto: al llegar ya está a la vista (como uno abierto durante el viaje)
@@ -112,12 +121,24 @@ export const useExperiencia = create((set, get) => ({
   descubrir: (id) => {
     const { descubiertos } = get()
     if (descubiertos.includes(id)) return
-    const { nombre, seccion } = LUGARES_POR_ID[id]
-    set({ descubiertos: [...descubiertos, id], notificacion: { tipo: 'descubierto', nombre, seccion } })
+    const info = LUGARES_POR_ID[id] ?? LUGARES_ESPECIALES[id]
+    if (!info) return
+    const nuevos = [...descubiertos, id]
+    const { nombre, seccion } = info
+    // Al completar los cinco lugares de viaje, el aviso de cierre sustituye al de descubrimiento
+    // (el borde es un secreto aparte: suma al progreso pero no cierra el recorrido)
+    const completo = !Object.keys(LUGARES_POR_ID).every((lugar) => descubiertos.includes(lugar))
+      && Object.keys(LUGARES_POR_ID).every((lugar) => nuevos.includes(lugar))
+    set({
+      descubiertos: nuevos,
+      notificacion: completo ? { tipo: 'recorrido' } : { tipo: 'descubierto', nombre, seccion },
+    })
+    get().registrarActividad()
     get().guardar()
   },
   entrarZona: (zona) => set({ zona }),
   marcarVisitado: (id) => {
+    get().registrarActividad()
     const { visitados } = get()
     if (visitados.includes(id)) return
     const nuevos = [...visitados, id]
@@ -128,6 +149,7 @@ export const useExperiencia = create((set, get) => ({
   },
   setVistaMirador: (vistaMirador) => set({ vistaMirador }),
   alternarModo: () => {
+    get().registrarActividad()
     const { fase, modo } = get()
     if (fase !== 'explorando' && fase !== 'panel') return
     const nuevo = modo === 'explorador' ? 'panoramico' : 'explorador'

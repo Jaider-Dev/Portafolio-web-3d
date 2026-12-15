@@ -16,6 +16,7 @@ import { HUD } from './ui/HUD'
 import { Intro } from './ui/Intro'
 import { MenuViaje } from './ui/MenuViaje'
 import { Notificaciones } from './ui/Notificaciones'
+import { PistasDiario } from './ui/Pistas'
 import { PantallaDeCarga, PantallaDeError } from './ui/PantallaDeCarga'
 import { Paneles } from './ui/paneles/Paneles'
 import { lugarDeRuta, proyectoDeRuta, rutaDeEstado } from './utils/rutas'
@@ -139,6 +140,7 @@ export default function Experiencia() {
       <Paneles />
       <MenuViaje />
       <Notificaciones />
+      <PistasDiario />
       </Fragment>
     </main>
   )
