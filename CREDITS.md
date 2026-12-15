@@ -11,7 +11,7 @@ La tienda y el puente se modelan en **Blender 5.2** con scripts de Python (`blen
 | `models/tienda.glb` | 752 | 57,6 KB | ≤ 5.000 | Propio · Blender (`blender/tienda.py`) |
 | `models/puente.glb` | 1.420 | 101,8 KB | ≤ 5.000 | Propio · Blender (`blender/puente.py`) |
 | `models/personaje.glb` | 13.764 (6.882 quads) | 1.066 KB (2 texturas WebP de 1K) | ≤ 15.000 | Propio · Blender: quads, color por zonas con la paleta, esqueleto de 22 huesos y animaciones (reposo, caminar, correr) |
-| `models/personaje-3.glb` | 654 (217 quads de 437 caras) | 170 KB (1 textura WebP) | ≤ 15.000 | Propio · Blender: colores de la paleta, cabello largo, quads, 1,5 m; esqueleto de 22 huesos con nombres de Mixamo, pose T y animaciones "reposo", "caminar", "correr" y "saltar" sintetizadas sobre el rig (`blender/animaciones_candidato3.py`, 15-dic-2026). Para Mixamo: `blender/personaje-3-mixamo.fbx` |
+| `models/personaje-3.glb` | 654 (217 quads de 437 caras) | 465 KB (1 textura WebP y 7 clips) | ≤ 15.000 | Propio · Blender: colores de la paleta, cabello largo, quads, 1,5 m; esqueleto de 22 huesos con nombres de Mixamo y pose T. Animaciones de **Mixamo** retargetizadas al rig (`blender/retarget_mixamo.py`, 15-dic-2026; los FBX originales están en `blender/fuente/`, no subidos al repo; licencia de Mixamo para uso en proyectos). La malla en T para Mixamo: `blender/personaje-3-mixamo.fbx` |
 
 ### De Sketchfab (CC-BY 4.0)
 

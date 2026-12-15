@@ -8,8 +8,8 @@ import { CANDIDATO_ACTIVO, CANDIDATOS } from './candidatos'
 
 // El explorador (personaje de HU-27/HU-31). Modelo preparado en Blender con blender/preparar_personaje.py:
 // malla de quads, color y relieve horneados en dos texturas de 1K, esqueleto y clips en bucle:
-// "reposo", "caminar" y "correr" (sesión 5: useAnimations); el candidato 3 sumó "caminar", "correr" y
-// "saltar" sintetizados (blender/animaciones_candidato3.py, 15-dic). Mira hacia +Z.
+// "reposo", "caminar" y "correr" (sesión 5: useAnimations); el candidato 3 usa clips de Mixamo
+// retargetizados a su rig (blender/retarget_mixamo.py, 15-dic). Mira hacia +Z.
 // En el modo panorámico espera en el campamento; en el modo explorador lo mueve Caminante.jsx.
 function materialMaqueta(original) {
   return new THREE.MeshStandardMaterial({

@@ -267,8 +267,8 @@ function CaminanteActivo() {
     }
   })
 
-  // Clips del candidato 3 desde el 15-dic (HU-31): reposo, caminar, correr y saltar, sintetizados
-  // en blender/animaciones_candidato3.py. El farol se enciende solo dentro de la cueva (una luz más
+  // Clips del candidato 3 desde el 15-dic (HU-31): Mixamo retargetizado a su rig
+  // (blender/retarget_mixamo.py). El farol se enciende solo dentro de la cueva (una luz más
   // del límite de la galería) y la salpicadura marca cada paso en el agua (HU-29)
   return (
     <>
