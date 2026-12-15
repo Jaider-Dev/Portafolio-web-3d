@@ -31,10 +31,12 @@ export function HUD() {
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
       if (e.key.toLowerCase() === 'm') alternarMenu()
       if (e.key.toLowerCase() === 'c') alternarModo()
+      if (e.key.toLowerCase() === 'b') abrirPanel({ tipo: 'bitacora' }) // HU-33: la bitácora con su botón o con B
+      if (e.key === '?') abrirPanel({ tipo: 'ajustes' }) // HU-34: la ayuda de controles (atajos) vuelve con ?
     }
     window.addEventListener('keydown', alPulsar)
     return () => window.removeEventListener('keydown', alPulsar)
-  }, [alternarMenu, alternarModo])
+  }, [alternarMenu, alternarModo, abrirPanel])
 
   // Con el diario abierto sobre la intro no hay HUD: la intro aún no terminó
   const visible = FASES_CON_HUD.includes(fase) && !(fase === 'panel' && faseTrasPanel === 'intro')

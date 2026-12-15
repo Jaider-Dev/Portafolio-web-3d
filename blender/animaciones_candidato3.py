@@ -1,4 +1,4 @@
-# Acciones caminar, correr y saltar para el candidato 3 (15-dic-2026, HU-31).
+# Acciones caminar, correr, saltar, sentarse, levantar_farol y mirar para el candidato 3 (15-dic-2026, HU-31).
 # Uso: blender --background blender/personaje-3-rig.blend --python blender/animaciones_candidato3.py
 # El candidato 3 solo traía "reposo": copiar las acciones del candidato 1 no sirve porque su
 # esqueleto artesanal (riggear_candidato3.py) tiene otra orientación de huesos y la pose T.
@@ -21,6 +21,11 @@ esqueleto = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 esqueleto.animation_data_create()
 pb = esqueleto.pose.bones
 bpy.context.scene.render.fps = 30
+
+# Al reejecutar el script no se duplican las acciones sintetizadas (la de reposo se conserva)
+for accion in list(bpy.data.actions):
+    if accion.name.split('.')[0] in ('caminar', 'correr', 'saltar', 'sentarse', 'levantar_farol', 'mirar'):
+        bpy.data.actions.remove(accion)
 
 
 def eje_local(hueso, eje_mundo):
@@ -101,6 +106,51 @@ pose_salto(7, 0.16, 34, 22, -38, 78)
 pose_salto(13, 0.1, 26, 30, -20, 70)
 pose_salto(19, -0.08, 14, 36, 14, 58)
 
+# --- Gestos con significado (HU-31, 15-dic): sentarse junto al fuego, farol en la cueva, mirar el horizonte ---
+def pose_base(rotaciones, cadera_z=0.0):
+    for nombre, (gx, gy) in rotaciones.items():
+        rotar(nombre, grados_x=gx, grados_y=gy)
+    pb['Hips'].location = (0, 0, cadera_z)
+
+
+# Sentarse (en bucle): muslos adelantados y rodillas dobladas, como en un tronco bajo; respiración suave
+accion = bpy.data.actions.new('sentarse')
+esqueleto.animation_data.action = accion
+for f, respiro in ((0, 0), (15, 1), (30, 0)):
+    pose_base({
+        'LeftUpLeg': (78, 0), 'RightUpLeg': (78, 0),
+        'LeftLeg': (-82, 0), 'RightLeg': (-82, 0),
+        'LeftFoot': (-6, 0), 'RightFoot': (-6, 0),
+        'LeftArm': (6, 68), 'RightArm': (6, -68),
+        'LeftForeArm': (-14, 0), 'RightForeArm': (-14, 0),
+        'Spine2': (5 + respiro * 1.5, 0), 'Head': (-3 - respiro, 0),
+    }, cadera_z=-0.3)
+    clave(f)
+
+# Levantar el farol (una vez, al cruzar la cortina de agua): el brazo derecho sube con el farol
+accion = bpy.data.actions.new('levantar_farol')
+esqueleto.animation_data.action = accion
+for f, (gx, gy, antebrazo) in ((1, (0, -68, -12)), (8, (32, 18, -38)), (20, (36, 24, -34))):
+    pose_base({
+        'LeftUpLeg': (0, 0), 'RightUpLeg': (0, 0), 'LeftLeg': (0, 0), 'RightLeg': (0, 0),
+        'LeftArm': (0, 68), 'LeftForeArm': (-12, 0),
+        'RightArm': (gx, gy), 'RightForeArm': (antebrazo, 0),
+        'Spine2': (-3, 0), 'Head': (-8, 0),
+    })
+    clave(f)
+
+# Mirar el horizonte en la cima (en bucle): mano en la frente y la mirada alta, con un leve barrido
+accion = bpy.data.actions.new('mirar')
+esqueleto.animation_data.action = accion
+for f, barrido in ((0, 0), (20, 6), (40, 0)):
+    pose_base({
+        'LeftUpLeg': (0, 0), 'RightUpLeg': (0, 0), 'LeftLeg': (0, 0), 'RightLeg': (0, 0),
+        'LeftArm': (0, 68), 'LeftForeArm': (-12, 0),
+        'RightArm': (28, 52), 'RightForeArm': (-68, 0),
+        'Spine2': (-4, 0), 'Head': (-12, barrido),
+    })
+    clave(f)
+
 # Vistas de comprobación
 esc = bpy.context.scene
 esc.render.engine = 'BLENDER_WORKBENCH'
@@ -108,7 +158,7 @@ esc.display.shading.light = 'STUDIO'
 esc.display.shading.color_type = 'TEXTURE'
 esc.render.resolution_x, esc.render.resolution_y = 500, 600
 esc.render.image_settings.file_format = 'PNG'
-for nombre_accion, fotograma in (('caminar', 8), ('correr', 5), ('saltar', 7)):
+for nombre_accion, fotograma in (('caminar', 8), ('correr', 5), ('saltar', 7), ('sentarse', 8), ('levantar_farol', 12), ('mirar', 14)):
     esqueleto.animation_data.action = bpy.data.actions[nombre_accion]
     esc.frame_set(fotograma)
     for vista, direccion in (('frente', Vector((0, -1, 0))), ('perfil', Vector((1, 0, 0)))):

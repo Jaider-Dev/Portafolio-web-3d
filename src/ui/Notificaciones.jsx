@@ -16,6 +16,7 @@ const textoDe = (notificacion) => {
   if (notificacion.tipo === 'calidad') return TEXTOS.notificacion.calidad(TEXTOS.ajustes.opciones[notificacion.nivel].titulo.toLowerCase())
   if (notificacion.tipo === 'recorrido') return TEXTOS.notificacion.recorrido
   if (notificacion.tipo === 'pista') return TEXTOS.notificacion.pista(notificacion.nombre, notificacion.seccion)
+  if (notificacion.tipo === 'pistaPoza') return TEXTOS.notificacion.pistaPoza
   if (notificacion.tipo === 'caida') return TEXTOS.notificacion.caida
   return TEXTOS.notificacion.enlacePendiente(notificacion.destino)
 }

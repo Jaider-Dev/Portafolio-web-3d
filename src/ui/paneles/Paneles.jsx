@@ -147,10 +147,16 @@ function Ajustes() {
   )
 }
 
-// Mi bitácora (HU-33): qué lugares se han descubierto y qué se ha dejado en el camino, sin puntuación
+// Mi bitácora (HU-33): qué lugares se han descubierto y qué se ha dejado en el camino, sin puntuación.
+// Cada lugar ya visto se puede reabrir desde aquí; al completar el recorrido (o pulsar «Terminar»)
+// aparecen las acciones de cierre: escribirme, LinkedIn, CV y seguir explorando
 function Bitacora() {
   const descubiertos = useExperiencia((s) => s.descubiertos)
   const visitados = useExperiencia((s) => s.visitados)
+  const viajar = useExperiencia((s) => s.viajar)
+  const abrirPanel = useExperiencia((s) => s.abrirPanel)
+  const cerrarPanel = useExperiencia((s) => s.cerrarPanel)
+  const [terminado, setTerminado] = useState(false)
   const B = TEXTOS.bitacora
   const lugares = [
     ...LUGARES.map((l) => ({ id: l.id, nombre: l.nombre, seccion: l.seccion })),
@@ -158,25 +164,50 @@ function Bitacora() {
   ]
   const completo = LUGARES.every((l) => descubiertos.includes(l.id))
   const runas = visitados.filter((v) => v.startsWith('runa-')).length
+  const cerrado = completo || terminado
   return (
     <Panel lugar={B.lugar} seccion={B.seccion}>
       <p>{B.intro}</p>
       <h3>{B.lugares} ({descubiertos.length} de {LUGARES.length + Object.keys(LUGARES_ESPECIALES).length})</h3>
       <ul>
-        {lugares.map((lugar) => (
-          <li key={lugar.id}>
-            <span aria-hidden="true">{descubiertos.includes(lugar.id) ? '✓ ' : '· '}</span>
-            {lugar.nombre} · {lugar.seccion}
-            {!descubiertos.includes(lugar.id) && <> ({B.pendiente})</>}
-          </li>
-        ))}
+        {lugares.map((lugar) => {
+          const visto = descubiertos.includes(lugar.id)
+          const esViaje = LUGARES.some((l) => l.id === lugar.id)
+          return (
+            <li key={lugar.id}>
+              <span aria-hidden="true">{visto ? '✓ ' : '· '}</span>
+              {lugar.nombre} · {lugar.seccion}
+              {!visto && <> ({B.pendiente})</>}
+              {visto && esViaje && (
+                <button type="button" className="boton" aria-label={`${B.ir}: ${lugar.nombre} · ${lugar.seccion}`} onClick={() => viajar(lugar.id)}>
+                  {B.ir}
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
       <h3>{B.otros}</h3>
       <ul>
         <li>{B.runas(runas, HABILIDADES.length)}</li>
         <li>{B.interacciones(visitados.length)}</li>
       </ul>
-      {completo && <p className="panel-estado" role="status">{B.completo}</p>}
+      {!cerrado && (
+        <div className="acciones">
+          <button type="button" className="boton" onClick={() => setTerminado(true)}>{B.terminar}</button>
+        </div>
+      )}
+      {cerrado && (
+        <>
+          <p className="panel-estado" role="status">{B.completo}</p>
+          <div className="acciones">
+            <button type="button" className="boton boton-principal" onClick={() => abrirPanel({ tipo: 'contacto' })}>{B.escribirme}</button>
+            <EnlaceExterno etiqueta={TEXTOS.contacto.linkedin} url={ENLACES.linkedin} />
+            <EnlaceExterno etiqueta={TEXTOS.contacto.cv} url={ENLACES.cv} descargar />
+            <button type="button" className="boton" onClick={cerrarPanel}>{B.seguir}</button>
+          </div>
+        </>
+      )}
     </Panel>
   )
 }

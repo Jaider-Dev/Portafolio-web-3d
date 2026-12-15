@@ -6,7 +6,7 @@ import { LUGARES_POR_ID } from '../../data/lugares.js'
 import { PROYECTOS } from '../../data/proyectos'
 import { useExperiencia } from '../../store/useExperiencia'
 import { centroDelMural, puntoEnLaPared } from '../lugares/galeria'
-import { ALTURA_DE_LOS_OJOS, EXPLORADOR, llegadaDe } from '../personaje/movimiento'
+import { ALTURA_DE_LOS_OJOS, CAMARA_EXPLORADOR, EXPLORADOR, llegadaDe } from '../personaje/movimiento'
 
 // Límites del modo panorámico (06 §12)
 const MIN_DISTANCIA = 3
@@ -270,7 +270,14 @@ export function DirectorDeCamara() {
     // Modo explorador: el centro de giro va con el personaje (la cámara conserva su ángulo y distancia)
     const { modo: modoActual } = useExperiencia.getState()
     if (modoActual === 'explorador') {
-      if (faseActual === 'explorando') c.moveTo(EXPLORADOR.x, EXPLORADOR.y + ALTURA_DE_LOS_OJOS, EXPLORADOR.z, !ajustes.reducirMovimiento)
+      if (faseActual === 'explorando') {
+        // Descanso junto al fuego (HU-31): sentado un rato, la cámara se aleja despacio hasta que se mueva
+        if (CAMARA_EXPLORADOR.alejar && !ajustes.reducirMovimiento) {
+          const distancia = c.getDistance?.() ?? 7.5
+          if (distancia < c.maxDistance) c.dollyTo(Math.min(distancia + paso * 0.3, c.maxDistance), false)
+        }
+        c.moveTo(EXPLORADOR.x, EXPLORADOR.y + ALTURA_DE_LOS_OJOS, EXPLORADOR.z, !ajustes.reducirMovimiento)
+      }
       return
     }
 

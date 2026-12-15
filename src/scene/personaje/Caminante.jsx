@@ -9,8 +9,8 @@ import { Explorador } from './Explorador'
 import { CANDIDATO_ACTIVO, CANDIDATOS } from './candidatos'
 import { FisicaContexto, SENSORES_RAPIER } from './fisicaContexto'
 import {
-  ENTRADA, EXPLORADOR, UMBRAL_CAIDA, VELOCIDAD, enElAgua, enLaCueva, factorVelocidad, llegadaDe, lugarCercano,
-  pasoVertical, siguientePaso, sueloEn,
+  CAMARA_EXPLORADOR, ENTRADA, EXPLORADOR, UMBRAL_CAIDA, VELOCIDAD, enElAgua, enLaCueva, factorVelocidad, llegadaDe,
+  lugarCercano, pasoVertical, siguientePaso, sueloEn,
 } from './movimiento'
 
 // Modo explorador (HU-27…HU-31, sprint 4): WASD o flechas para caminar en la dirección en la que
@@ -46,6 +46,10 @@ function CaminanteActivo() {
   const corriendo = useRef(false)
   const cicloSalpicadura = useRef(0)
   const relevoActividad = useRef(0)
+  const inactivoFogata = useRef(0) // segundos quieto junto al fuego: a los 5 se sienta (HU-31)
+  const inactivoCima = useRef(0) // segundos quieto en la cima: a los 3 mira el horizonte (HU-31)
+  const farolTimer = useRef(0) // segundos que dura el gesto de levantar el farol al entrar a la cueva
+  const zonaPrevia = useRef(null)
   const [paso, setPaso] = useState('reposo') // 'reposo' | 'caminar' | 'correr' | 'saltar' (HU-31)
   const zona = useExperiencia((s) => s.zona)
   const fisica = useContext(FisicaContexto) // mundo de Rapier (Fisica.jsx); null si no está montado
@@ -54,6 +58,12 @@ function CaminanteActivo() {
   const camara = useThree((s) => s.camera)
   const adelante = useRef(new THREE.Vector3())
   const { ruta, sinColor, nombre } = CANDIDATOS[CANDIDATO_ACTIVO]
+
+  // Al cruzar a la cueva, el gesto de levantar el farol (HU-31); el farol mismo se enciende por zona
+  useEffect(() => {
+    if (zona === 'cueva' && zonaPrevia.current && zonaPrevia.current !== 'cueva') farolTimer.current = 1.4
+    zonaPrevia.current = zona
+  }, [zona])
 
   // Controlador de personaje de Rapier contra la cápsula del explorador (HT-14)
   useEffect(() => {
@@ -193,9 +203,23 @@ function CaminanteActivo() {
       }
     }
 
-    // Animación con significado (HU-31): en el aire, la del salto; caminando/corriendo, su ciclo
-    const animacion = !EXPLORADOR.enSuelo && estado.fase === 'explorando'
-      ? 'saltar'
+    // Animaciones con significado (HU-31): farol al entrar a la cueva, salto en el aire, sentarse
+    // junto al fuego a los 5 s quieto (y la cámara se aleja sola 20 s después), mirar el horizonte
+    // en la cima a los 3 s, y caminar/correr/reposo según el movimiento
+    const juntoFogata = Math.hypot(EXPLORADOR.x - MUNDO.fogata[0], EXPLORADOR.z - MUNDO.fogata[2]) < 3.2
+    if (!moviendose && EXPLORADOR.enSuelo && estado.fase === 'explorando') {
+      if (juntoFogata) inactivoFogata.current += dt
+      if (estado.zona === 'cima') inactivoCima.current += dt
+    } else {
+      inactivoFogata.current = 0
+      inactivoCima.current = 0
+    }
+    CAMARA_EXPLORADOR.alejar = inactivoFogata.current > 25 ? inactivoFogata.current - 25 : 0
+    if (farolTimer.current > 0) farolTimer.current -= dt
+    const animacion = farolTimer.current > 0 ? 'levantar_farol'
+      : !EXPLORADOR.enSuelo && estado.fase === 'explorando' ? 'saltar'
+      : inactivoFogata.current > 5 ? 'sentarse'
+      : estado.zona === 'cima' && inactivoCima.current > 3 ? 'mirar'
       : moviendose ? (corriendo.current ? 'correr' : 'caminar') : 'reposo'
     if (paso !== animacion) setPaso(animacion)
 

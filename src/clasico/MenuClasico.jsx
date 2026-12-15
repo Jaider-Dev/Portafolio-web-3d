@@ -52,7 +52,7 @@ export function MenuClasico() {
 
   return (
     <header className="clasico-menu">
-      <Link to={RUTA_CLASICA} className="marca" aria-label={PERFIL.nombre}>
+      <Link to={RUTA_CLASICA} className="marca" aria-label={`${iniciales} · ${PERFIL.nombre}`}>
         <span className="marca-iniciales" aria-hidden="true">{iniciales}</span>
         <span className="marca-nombre">{PERFIL.nombre}</span>
       </Link>

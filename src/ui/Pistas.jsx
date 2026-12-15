@@ -15,7 +15,9 @@ export function PistasDiario() {
       if (Date.now() - estado.ultimaActividad < SEGUNDOS_SIN_ACTIVIDAD * 1000) return
       estado.registrarActividad() // la pista reinicia la cuenta: no se repite cada 5 s
       const siguiente = LUGARES.find((l) => !estado.descubiertos.includes(l.id))
-      if (siguiente) estado.notificar({ tipo: 'pista', nombre: siguiente.nombre, seccion: siguiente.seccion })
+      // Junto a la poza sin entrar a la cueva, la pista es la de la escena (HU-34, E8)
+      if (siguiente?.id === 'cueva' && estado.zona === 'rio') estado.notificar({ tipo: 'pistaPoza' })
+      else if (siguiente) estado.notificar({ tipo: 'pista', nombre: siguiente.nombre, seccion: siguiente.seccion })
     }, 5000)
     return () => clearInterval(id)
   }, [])

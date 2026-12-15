@@ -46,7 +46,7 @@ export const TEXTOS = {
     caminarCorto: 'Caminar',
     accesible: 'Caminar con el explorador',
     usar: (etiqueta) => `E · ${etiqueta}`,
-    usarAccesible: (etiqueta) => `Pulsa E para usar: ${etiqueta}`,
+    usarAccesible: (etiqueta) => `E · ${etiqueta} — pulsa E para usarlo`,
     usarTactil: (etiqueta) => `Usar: ${etiqueta}`,
     joystick: 'Joystick para caminar',
     saltar: 'Saltar',
@@ -135,9 +135,11 @@ export const TEXTOS = {
       lista: [
         'M — Viajar a un lugar',
         'C — Caminar con el explorador',
+        'B — Abrir mi bitácora',
         'W A S D o flechas — Moverse · Shift — Correr',
         'Espacio — Saltar · E — Usar lo que está cerca',
         'Tab y Enter — Recorrer los botones y paneles',
+        '? — Volver a ver estos atajos',
       ],
     },
     cerezo: 'Cerezos en flor', // botón secreto (solo una flor): su nombre accesible
@@ -155,11 +157,15 @@ export const TEXTOS = {
     completo: 'Recorrido completo: ya conoces toda la isla. Gracias por venir hasta la cima… y por caer con estilo.',
     bordeNombre: 'Borde de la cascada baja',
     bordeSeccion: 'Secreto',
+    ir: 'Ir',
+    terminar: 'Terminar el recorrido',
+    escribirme: 'Escribirme',
+    seguir: 'Seguir explorando',
   },
   // El botón de idioma se rotula en el idioma al que lleva: quien no lee español entiende "EN"
   idioma: {
     titulo: 'Idioma',
-    cambiar: 'Change language to English',
+    cambiar: 'EN — Change language to English',
     corto: 'EN',
   },
   hora: {
@@ -216,6 +222,7 @@ export const TEXTOS = {
     mirador: 'Toda la isla desde el mirador. Arrastra para volver a mover la cámara.',
     recorrido: 'Recorrido completo: ya conoces toda la isla',
     pista: (nombre, seccion) => `Pista del diario: prueba yendo a ${nombre} · ${seccion}`,
+    pistaPoza: 'Las piedras de la orilla siguen detrás del agua…',
     caida: 'Te deslizaste por la cascada baja… y apareciste junto a la fogata, seco y sonriendo.',
     explorador: 'Camina con WASD o las flechas, corre con Shift, salta con Espacio y usa lo cercano con E. Arrastra para girar la cámara.',
     exploradorTactil: 'Camina con el joystick (hasta el borde para correr) y salta con el botón. Arrastra para girar la cámara.',

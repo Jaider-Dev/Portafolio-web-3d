@@ -70,6 +70,10 @@ export const factorVelocidad = (x, z, y) => (enElAgua(x, z, y) ? FACTOR_EN_AGUA 
 
 // Estado compartido del explorador: lo mueve Caminante.jsx y lo lee la cámara (sin pasar por React)
 export const EXPLORADOR = { x: MUNDO.explorador[0], z: MUNDO.explorador[1], y: 0, giro: 0, vy: 0, enSuelo: true }
+
+// Descanso junto al fuego (HU-31): segundos que el explorador lleva sentado sin moverse; la
+// cámara se aleja sola a partir de ahí (la lee DirectorDeCamara, sin pasar por React)
+export const CAMARA_EXPLORADOR = { alejar: 0 }
 EXPLORADOR.y = sueloEn(EXPLORADOR.x, EXPLORADOR.z)
 EXPLORADOR.giro = Math.atan2(MUNDO.fogata[0] - EXPLORADOR.x, MUNDO.fogata[2] - EXPLORADOR.z)
 

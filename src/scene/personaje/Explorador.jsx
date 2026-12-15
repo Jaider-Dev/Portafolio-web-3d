@@ -44,9 +44,10 @@ export function Explorador({ ruta = CANDIDATOS[CANDIDATO_ACTIVO].ruta, sinColor 
     // Si el modelo no trae el clip pedido (el candidato 3 solo tiene "reposo"), sigue en reposo
     const accion = actions[animacion] ?? actions.reposo
     if (!accion) return undefined
-    // El salto es de una sola vez por despegue (dura como el vuelo); el resto son ciclos en bucle
-    accion.setLoop(animacion === 'saltar' ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
-    Object.assign(accion, { clampWhenFinished: animacion === 'saltar' })
+    // Salto, sentarse y levantar el farol son de una sola vez (quedan en su última pose); el resto, ciclos
+    const deUnaVez = ['saltar', 'sentarse', 'levantar_farol'].includes(animacion)
+    accion.setLoop(deUnaVez ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
+    Object.assign(accion, { clampWhenFinished: deUnaVez })
     // Con "reducir movimiento" se queda quieto en la primera pose del clip (velocidad 0)
     accion.reset().setEffectiveTimeScale(reducir ? 0 : 1).fadeIn(0.3).play()
     return () => accion.fadeOut(0.3)
