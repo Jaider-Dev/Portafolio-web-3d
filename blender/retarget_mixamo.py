@@ -53,7 +53,9 @@ for accion in list(bpy.data.actions):
 
 
 def altura_rest(objeto_armadura):
-    return max(bone.head_local.z for bone in objeto_armadura.data.bones) * abs(objeto_armadura.scale.z)
+    # En los datos del armature de Mixamo la altura corre por el eje Y (FBX con Y arriba):
+    # la cabeza llega a ~150 (centimetros) en Y, no en Z
+    return max(bone.head_local.y for bone in objeto_armadura.data.bones) * abs(objeto_armadura.scale.y)
 
 
 def hornear(nombre_fbx, nombre_accion, rango=None):
@@ -64,9 +66,11 @@ def hornear(nombre_fbx, nombre_accion, rango=None):
     accion_fuente = fuente.animation_data.action
     f0, f1 = rango if rango else (int(accion_fuente.frame_range[0]), int(accion_fuente.frame_range[1]))
     paso = 3 if f1 - f0 > 300 else 2 if f1 - f0 > 150 else 1
-    # Las unidades del esqueleto de Mixamo son centimetros (objeto a escala 0.01); la cadera se
-    # pasa a metros del rig destino con este factor uniforme sobre su desplazamiento local
-    escala_cadera = abs(fuente.scale.z) * ALTURA_DESTINO / max(altura_rest(fuente), 0.001)
+    # La altura de la cadera se toma de la FUENTE (en metros de mundo, con su escala 0.01):
+    # las constraints solo copian rotaciones, asi que sin esto sentarse quedaba a altura de pie
+    # (en el aire). Se reescala por la razon de estaturas fuente->destino
+    escala_altura = ALTURA_DESTINO / max(altura_rest(fuente), 0.001)
+    cadera_rest_z = (fuente.matrix_world @ fuente.data.bones['mixamorig:Hips'].matrix_local).translation.z
 
     # Constraints: cada hueso copia la rotación mundial de su homónimo de Mixamo
     con_restriccion = []
@@ -92,6 +96,7 @@ def hornear(nombre_fbx, nombre_accion, rango=None):
         esc.frame_set(f)
         dg = bpy.context.evaluated_depsgraph_get()
         evaluado = esqueleto.evaluated_get(dg)
+        evaluado_fuente = fuente.evaluated_get(dg)
         for nombre in con_restriccion:
             hueso_pose = pb[nombre]
             mundo = evaluado.pose.bones[nombre].matrix
@@ -105,9 +110,9 @@ def hornear(nombre_fbx, nombre_accion, rango=None):
             desplazamiento, giro, _ = base.decompose()
             hueso_pose.rotation_quaternion = giro
             hueso_pose.keyframe_insert('rotation_quaternion', frame=f)
-            if padre is None:  # la raiz: solo su altura sobre el reposo (el avance lo pone el juego)
-                vertical = mundo.translation - rest.translation
-                vertical.x = vertical.y = 0
+            if padre is None:  # la raiz: su altura sobre el reposo segun la FUENTE (sentarse baja 0,65 m)
+                z_fuente = (evaluado_fuente.matrix_world @ evaluado_fuente.pose.bones['mixamorig:Hips'].head).z
+                vertical = Vector((0, 0, (z_fuente - cadera_rest_z) * escala_altura))
                 hueso_pose.location = rest_local.to_3x3().inverted() @ vertical
                 hueso_pose.keyframe_insert('location', frame=f)
     print(f'Horneado {nombre_accion} desde {nombre_fbx}: {f0}-{f1} paso {paso}')
