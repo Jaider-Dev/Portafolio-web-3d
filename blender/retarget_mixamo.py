@@ -33,6 +33,8 @@ CLIPS = [
     ('Sitting Idle.fbx', 'sentarse', None),
     ('Pointing.fbx', 'levantar_farol', None),
     ('Looking Around.fbx', 'mirar', None),
+    # Lifting dura 7 s (recoge y mantiene la carga en alto): se queda el agacharse y agarrar (21-85)
+    ('Lifting.fbx', 'agarrar', (21, 85)),
 ]
 
 esqueleto = next(o for o in bpy.data.objects if o.type == 'ARMATURE')

@@ -48,7 +48,7 @@ export function Explorador({ ruta = CANDIDATOS[CANDIDATO_ACTIVO].ruta, sinColor 
     const accion = actions[animacion] ?? actions.reposo
     if (!accion) return undefined
     // Salto, sentarse y levantar el farol son de una sola vez (quedan en su última pose); el resto, ciclos
-    const deUnaVez = ['saltar', 'sentarse', 'levantar_farol'].includes(animacion)
+    const deUnaVez = ['saltar', 'sentarse', 'levantar_farol', 'agarrar'].includes(animacion)
     accion.setLoop(deUnaVez ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
     Object.assign(accion, { clampWhenFinished: deUnaVez })
     // Sincronía pies-suelo: cada clip va a la escala que casa su cadencia natural medida

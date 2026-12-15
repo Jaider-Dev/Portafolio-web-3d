@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { useExperiencia } from '../../store/useExperiencia'
+import { DURACION_AGARRAR_S, useExperiencia } from '../../store/useExperiencia'
 import { MUNDO } from '../../data/mundo'
 import { PALETA } from '../paleta'
 import { activarInteractivo, masCercano } from '../interaccion/registro'
@@ -49,6 +49,7 @@ function CaminanteActivo() {
   const inactivoFogata = useRef(0) // segundos quieto junto al fuego: a los 5 se sienta (HU-31)
   const inactivoCima = useRef(0) // segundos quieto en la cima: a los 3 mira el horizonte (HU-31)
   const farolTimer = useRef(0) // segundos que dura el gesto de levantar el farol al entrar a la cueva
+  const recogerTimer = useRef(0) // segundos agachándose a recoger el hongo (al terminar, empieza la borrachera)
   const zonaPrevia = useRef(null)
   const [paso, setPaso] = useState('reposo') // 'reposo' | 'caminar' | 'correr' | 'saltar' (HU-31)
   const zona = useExperiencia((s) => s.zona)
@@ -218,8 +219,25 @@ function CaminanteActivo() {
     }
     CAMARA_EXPLORADOR.alejar = inactivoFogata.current > 25 ? inactivoFogata.current - 25 : 0
     if (farolTimer.current > 0) farolTimer.current -= dt
+    // Recoger el hongo: mientras dura el gesto no se camina; al terminarlo empieza el efecto (30 s).
+    // Si el visitante se mueve en medio, la recogida se cancela y el hongo se queda
+    if (estado.recogiendo) {
+      if (moviendose || !EXPLORADOR.enSuelo) {
+        estado.cancelarRecogida()
+        recogerTimer.current = 0
+      } else {
+        recogerTimer.current += dt
+        if (recogerTimer.current >= DURACION_AGARRAR_S) {
+          recogerTimer.current = 0
+          estado.terminarRecogida()
+        }
+      }
+    } else {
+      recogerTimer.current = 0
+    }
     const animacion = farolTimer.current > 0 ? 'levantar_farol'
       : !EXPLORADOR.enSuelo && estado.fase === 'explorando' ? 'saltar'
+      : estado.recogiendo ? 'agarrar'
       : estado.borracho && moviendose ? 'borracho'
       : inactivoFogata.current > 5 ? 'sentarse'
       : estado.zona === 'cima' && inactivoCima.current > 3 ? 'mirar'
